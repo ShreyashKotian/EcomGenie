@@ -1,0 +1,78 @@
+# EcomSite Project Execution Status (`STATUS.md`)
+
+> **Owner:** Senior Fullstack Manager ONLY (`team-*` subagents have read-only access).  
+> **Session Recovery Rule:** On any session resume, inspect `git status`, `STATUS.md`, and `CONTRACTS.md` first, then continue from `Last Verified Git Checkpoint` without repeating completed work.
+
+---
+
+## Current Session State
+- **Current Phase:** Pre-Milestone 1 (Multi-Agent Workspace Scaffolded — Awaiting User `"Go"` & Kickoff Decisions)
+- **Last Verified Git Checkpoint:** `PENDING_INITIAL_COMMIT`
+- **Active Worktrees:** None
+- **Retry Counter:** `0 / 3`
+
+---
+
+## Active Blockers & Open Kickoff Decisions (Pre-Milestone 1)
+1. **Local & Test Database Target:** Confirm whether local development/testing should connect to a **Neon PostgreSQL dev branch / local Postgres URL** (recommended so `select_for_update(of=('self',))` and conditional Postgres constraints execute natively) or support a local SQLite fallback when `DATABASE_URL` is unset.
+2. **Primary Payment Provider & Store Currency:** Confirm whether we should implement **both** `StripeProvider` and `RazorpayProvider` behind `PAYMENT_PROVIDER=STRIPE|RAZORPAY` + `STORE_CURRENCY=USD|INR` (defaulting to `STRIPE` + `USD`), or lock MVP to one gateway.
+3. **Password Reset Scope Ambiguity:** Blueprint §5.1 (`password_reset: 3/minute`) and §7.2 (`AUTH_BYPASS_PATHS`) mention `/auth/password-reset/`, while §5.4 (Endpoints) and §9.5 (Roadmap) omit it. Confirm whether to include `POST /api/auth/password-reset/` + `confirm/` (console/SMTP email backend) in M1/M4 or defer out of MVP.
+
+---
+
+## Milestone Roadmap & Measurable Acceptance Criteria
+
+### Milestone 1 — Foundation, User Schema, Hybrid JWT Auth, 2FA Admin & Security Core
+- **Dependencies:** User `"Go"` on kickoff plan + clean baseline Git commit.
+- **Execution Order:**
+  1. **Manager:** Scaffold `backend/` (`Django 5.2`, `requirements.txt`, `config/settings.py`, `backend/.env.example`) and `frontend/` (`package.json`, `vite.config.ts`, `tsconfig.json`, `frontend/vercel.json`, `frontend/.env.example`).
+  2. **`team-db`** (Worktree 1): Implement custom `accounts.User` (`UUIDField` PK, `USERNAME_FIELD = "email"`), generate & apply initial migrations (`accounts`, `token_blacklist`, `axes`, `otp_totp`, `otp_static`, `two_factor`), and write `test_models.py`.
+  3. **`team-backend`** (Worktree 2, after `team-db` merge): Implement standard error handler, `EdgeScopedRateThrottle`, `/api/auth/{csrf,register,login,token/refresh,logout,me}/` (`HttpOnly` refresh cookie + rotation/blacklist + `csrf_protect` + `Origin` pin + `Clear-Site-Data`), `/api/csp-reports/` (`<=16KB` raw body cap + custom report parsers), secret `ADMIN_URL` + `EnforceOTPAdminSite` (`CustomAdminConfig`), and auth/lockout/throttle regression tests.
+  4. **`team-security`:** Read-only audit of M1 auth, cookie, CSRF, `django-axes`, throttle, and settings diff.
+- **Acceptance Criteria:**
+  - [ ] `python manage.py migrate` and `python manage.py check` pass with 0 issues.
+  - [ ] Login sets `HttpOnly; SameSite=Lax` refresh cookie and returns 10-min access JWT; refresh rotates & blacklists prior `jti`; logout emits `Clear-Site-Data`.
+  - [ ] Refresh & logout reject missing/invalid `X-CSRFToken` (`403`) and mismatched `Origin` (`403`).
+  - [ ] Regression test passes: 5 failed `/api/auth/login/` attempts lock out the 6th attempt even with the valid password (`AccessAttempt.username == email`).
+  - [ ] Regression test passes: 35 `/api/csp-reports/` requests with rotating `X-Forwarded-For` yield 30 `204`s and 5 `429`s, and `>16KB` body returns `413`.
+  - [ ] Secret `ADMIN_URL` enforces `EnforceOTPAdminSite` (`is_verified()`) and redirects unenrolled staff to `two_factor:setup`; `/admin/` returns `404`.
+  - [ ] `team-security` audit passes with 0 unresolved findings.
+
+### Milestone 2 — Catalog, 5-Stage Cloudinary Media Pipeline & Server Cart
+- **Dependencies:** Milestone 1 checkpoint.
+- **Teams:** `team-db` (`Category`, `Product`, `ProductVariant`, `Cart`, `CartItem` models/migrations/seeders) -> `team-backend` (catalog endpoints + `ProductFilter`, Admin `ProductVariantInline` + 5-stage `python-magic`/Pillow/Cloudinary upload validator, `/api/cart/*` + `/api/cart/merge/` with `IsOwner`) + `team-frontend` (parallel worktree: `src/lib/api.ts` single-flight `refreshAccessToken()` mutex, Zustand `useAuthStore`/`useGuestCartStore`/`useUiStore`, TanStack Query setup, `/login`, `/register`, `/`, `/shop`, `/product/:slug`, `/cart`) -> `team-security` audit.
+- **Acceptance Criteria:**
+  - [ ] Catalog filtering (`category`, `min_price`, `max_price`, `search`, `ordering`) & pagination (`20/page`) pass API tests.
+  - [ ] Upload validator rejects `>5MB`, `.svg`/`image/svg+xml`, MIME mismatches, and `>4096x4096` decompression bombs, and re-encodes valid JPEG/PNG/WebP buffers.
+  - [ ] `Cart` endpoints enforce `IsOwner` (zero cross-user IDOR) and merge guest cart items clamped to available stock.
+  - [ ] Frontend parallel `401` unit test proves single-flight refresh mutex issues exactly 1 `/api/auth/token/refresh/` request; `tsc --noEmit`, Vitest, and `vite build` pass.
+  - [ ] `team-security` audit passes.
+
+### Milestone 3 — Coupons, 3-Phase Atomic Checkout, Payment Gateways, Webhooks & TTL Reaper
+- **Dependencies:** Milestone 2 checkpoint.
+- **Teams:** `team-db` (`Coupon`, `CouponRedemption`, `Order`, `OrderItem`, `Payment`, `WebhookEvent` models/migrations/constraints) -> `team-backend` (`/api/coupons/validate/`, 3-phase lock-isolated `/api/checkout/`, `StripeProvider` & `RazorpayProvider`, raw-body webhooks `/api/payments/webhook/{stripe,razorpay}/`, `/api/orders/`, `expire_stale_pending_orders` command + concurrency/webhook tests) -> `team-security` audit.
+- **Acceptance Criteria:**
+  - [ ] Concurrent last-item & single-use coupon tests prove zero overselling and zero double-redemption (`409 Conflict` / `400 Bad Request` on loser).
+  - [ ] `$0.00` 100%-coupon checkout skips gateway and commits `PAID` directly; failed Phase B gateway call executes deterministic ascending-PK compensating stock & coupon rollback.
+  - [ ] Webhooks verify raw `request.body` signatures, reject tampered/replayed payloads (`400`), deduplicate repeat deliveries (`200` no-op via `WebhookEvent`), keep retryable failures `PENDING`, and auto-refund late settlements on `CANCELLED` orders.
+  - [ ] `expire_stale_pending_orders` cancels expired `PENDING` orders outside DB locks and restores stock/coupons idempotently.
+  - [ ] `team-security` audit passes.
+
+### Milestone 4 — Checkout & Orders Storefront UI, Native `<dialog>` & CWV Polish
+- **Dependencies:** Milestone 3 checkpoint.
+- **Teams:** `team-frontend` (code-split `/checkout` with Stripe `<PaymentElement />` / Razorpay modal, native `<dialog>` & `<dialog popover>` CSS/UX, `/orders` & `/orders/:id` live status polling, LCP `fetchpriority="high"` `<picture>`, `content-visibility: auto`, accessible autofill & IME-safe search) + Built-in `/browser` UI verification -> `team-security` audit.
+- **Acceptance Criteria:**
+  - [ ] Full guest-to-login cart merge -> coupon preview -> `/checkout` -> `/orders/:id` flow verified via Vitest + built-in `browser` subagent.
+  - [ ] Zero `localStorage` auth tokens, zero unsafe DOM sinks, `dialog::backdrop` scroll containment verified, and all async views show loading/empty/error states.
+
+### Milestone 5 — Production Hardening, Supply-Chain Audits & Release Readiness
+- **Dependencies:** Milestone 4 checkpoint.
+- **Teams:** Manager (`build.sh`, Render/Vercel deployment configs, promote `vercel.json` CSP header after report verification, run `manage.py check --deploy`, `pip-audit`, `npm audit --audit-level=high --omit=dev`) + `team-backend`/`team-frontend` targeted fixes + `team-security` **Full-Repo Final Audit** + `/browser` final verification.
+- **Acceptance Criteria:**
+  - [ ] `python manage.py check --deploy` (with prod env flags), `pip-audit`, and `npm audit --audit-level=high --omit=dev` all exit `0`.
+  - [ ] Full backend + frontend test suites and production `vite build` pass.
+  - [ ] `team-security` full-repo audit reports `PASS — 0 findings`.
+
+### Milestone 6 (Optional / Post-MVP Extension) — ASGI SSE AI Shopping Assistant (`pgvector`)
+- **Dependencies:** Milestone 5 release checkpoint + explicit user approval to start Phase 6.
+- **Scope:** Neon `pgvector` `ProductEmbedding` + `ChatSession`/`ChatMessage` (`team-db`), ASGI `UvicornWorker` `POST /api/chat/stream/` with Pydantic read/proposal-only tools & PII redaction (`team-backend`), and `<dialog popover>` `fetch` `ReadableStream` drawer with Trusted Types `DOMPurify` + `new URL()` link origin pinning (`team-frontend`) + `team-security` OWASP LLM Top 10 audit.
