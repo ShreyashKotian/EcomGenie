@@ -6,10 +6,11 @@
 ---
 
 ## Current Session State
-- **Current Phase:** Milestone 1 (In Progress — Step 1 Manager Root & Config Scaffold)
-- **Last Verified Git Checkpoint:** `5a7d7b6` (Baseline `05cd281` recorded)
+- **Current Phase:** Milestone 1 (Step 1 Root Scaffold Complete — Ready for Step 2 `team-db` once Neon `DATABASE_URL` & `DIRECT_DATABASE_URL` are added to `backend/.env`)
+- **Last Verified Git Checkpoint:** `354ab70` (Milestone 1 pre-builder root scaffold; `pip-audit`, `npm audit --omit=dev`, and `vite build` verified)
 - **Active Worktrees:** None
 - **Retry Counter:** `0 / 3`
+- **Active Blockers:** `backend/.env` needs `DATABASE_URL` (pooled `-pooler?sslmode=require`) and `DIRECT_DATABASE_URL` (unpooled `?sslmode=require`) before spawning `team-db` to run PostgreSQL migrations.
 
 ---
 
