@@ -15,6 +15,7 @@ from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env", override=False)
+load_dotenv(BASE_DIR.parent / ".env.local", override=False)
 
 DEBUG = os.environ.get("DEBUG", "False").strip().lower() == "true"
 
@@ -135,7 +136,10 @@ _is_ddl_or_test = (
     or "pytest" in sys.modules
 )
 _runtime_db_url = os.environ.get("DATABASE_URL", "").strip()
-_direct_db_url = os.environ.get("DIRECT_DATABASE_URL", "").strip()
+_direct_db_url = (
+    os.environ.get("DIRECT_DATABASE_URL", "").strip()
+    or os.environ.get("DATABASE_URL_UNPOOLED", "").strip()
+)
 _active_db_url = (
     _direct_db_url if (_is_ddl_or_test and _direct_db_url) else _runtime_db_url
 )

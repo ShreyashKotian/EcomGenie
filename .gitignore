@@ -34,8 +34,10 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Multi-Agent Git Worktrees & OS / IDE
+# Multi-Agent Git Worktrees, Neon CLI Pin & OS / IDE
 .worktrees/
+.neon
 .DS_Store
 Thumbs.db
 *.swp
+.neon
