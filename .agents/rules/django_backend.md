@@ -6,6 +6,8 @@ globs: "**/backend/**/*.py, **/backend/**/*.sh"
 
 # Django 5.2 LTS & DRF Backend Standards
 
+0. **Windows Virtualenv Execution:** Always invoke tools via the signed Python interpreter (`<repo_root>\.venv\Scripts\python.exe manage.py ...` and `<repo_root>\.venv\Scripts\python.exe -m pytest`), never unsigned `.venv\Scripts\*.exe` wrappers (blocked by Windows Smart App Control).
+
 1. **Neon PgBouncer Transaction Pooling (`config/settings.py`):**
    - Runtime `DATABASE_URL` uses `-pooler` with `ssl_require=True`, `conn_health_checks=True`, `disable_server_side_cursors=True`, and `OPTIONS={"sslmode": "require", "prepare_threshold": None}`.
    - Run `migrate` against unpooled `DIRECT_DATABASE_URL` in production pre-deploy hooks.

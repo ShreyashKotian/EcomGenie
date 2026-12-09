@@ -77,7 +77,7 @@ All `4xx`/`5xx` API responses return a normalized JSON object:
      - **Option A (Custom subdomains / local dev `localhost`):** Cookie name `refresh_token`, `HttpOnly; SameSite=Lax; Path=/api/auth/` (`Secure=True` when `not DEBUG`, `Domain` from `SESSION_COOKIE_DOMAIN` / `CSRF_COOKIE_DOMAIN` if configured).
      - **Option B (Vercel same-origin rewrite, `CSRF_COOKIE_DOMAIN=None` in prod):** Cookie name `__Host-refresh_token` (`HttpOnly; Secure; SameSite=Lax; Path=/`).
    - **CSRF + Origin Pinning:** `GET /api/auth/csrf/` sets `csrftoken` and returns `{ "csrf_token": "<token>" }`. `POST /api/auth/token/refresh/` and `POST /api/auth/logout/` require valid `X-CSRFToken` (`@method_decorator(csrf_protect, name="dispatch")`) AND exact `request.headers.get("Origin") == settings.FRONTEND_ORIGIN`.
-   - **`AUTH_BYPASS_PATHS` (Frontend 401 Interceptor Skip List):** `["/api/auth/token/refresh/", "/api/auth/login/", "/api/auth/register/", "/api/auth/csrf/"]` (plus `"/api/auth/password-reset/"` if enabled).
+   - **`AUTH_BYPASS_PATHS` (Frontend 401 Interceptor Skip List):** `["/api/auth/token/refresh/", "/api/auth/login/", "/api/auth/register/", "/api/auth/csrf/"]` (password reset deferred post-Milestone 3).
 
 ---
 
@@ -145,9 +145,9 @@ DATABASE_URL=postgresql://user:password@ep-example-pooler.region.aws.neon.tech/e
 DIRECT_DATABASE_URL=postgresql://user:password@ep-example.region.aws.neon.tech/ecom_db?sslmode=require
 DB_CONN_MAX_AGE=300
 
-# Store Currency & Active Payment Provider Adapter
-STORE_CURRENCY=USD
-PAYMENT_PROVIDER=STRIPE
+# Store Currency & Active Payment Provider Adapter (Razorpay INR Primary MVP)
+STORE_CURRENCY=INR
+PAYMENT_PROVIDER=RAZORPAY
 
 # Cloudinary (Server-Proxied Validated Uploads)
 CLOUDINARY_CLOUD_NAME=
@@ -172,7 +172,7 @@ NUM_PROXIES=
 ```dotenv
 # PUBLIC ONLY — Never place secrets in VITE_* variables
 VITE_API_URL=http://localhost:8000
-VITE_PAYMENT_PROVIDER=STRIPE
-VITE_STRIPE_PUBLISHABLE_KEY=pk_test_replace_me
+VITE_PAYMENT_PROVIDER=RAZORPAY
 VITE_RAZORPAY_KEY_ID=rzp_test_replace_me
+VITE_STRIPE_PUBLISHABLE_KEY=pk_test_optional_future
 ```

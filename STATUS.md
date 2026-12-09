@@ -6,17 +6,17 @@
 ---
 
 ## Current Session State
-- **Current Phase:** Pre-Milestone 1 (Multi-Agent Workspace Scaffolded — Awaiting User `"Go"` & Kickoff Decisions)
-- **Last Verified Git Checkpoint:** `05cd281` (Baseline scaffold commit)
+- **Current Phase:** Milestone 1 (In Progress — Step 1 Manager Root & Config Scaffold)
+- **Last Verified Git Checkpoint:** `5a7d7b6` (Baseline `05cd281` recorded)
 - **Active Worktrees:** None
 - **Retry Counter:** `0 / 3`
 
 ---
 
-## Active Blockers & Open Kickoff Decisions (Pre-Milestone 1)
-1. **Local & Test Database Target:** Confirm whether local development/testing should connect to a **Neon PostgreSQL dev branch / local Postgres URL** (recommended so `select_for_update(of=('self',))` and conditional Postgres constraints execute natively) or support a local SQLite fallback when `DATABASE_URL` is unset.
-2. **Primary Payment Provider & Store Currency:** Confirm whether we should implement **both** `StripeProvider` and `RazorpayProvider` behind `PAYMENT_PROVIDER=STRIPE|RAZORPAY` + `STORE_CURRENCY=USD|INR` (defaulting to `STRIPE` + `USD`), or lock MVP to one gateway.
-3. **Password Reset Scope Ambiguity:** Blueprint §5.1 (`password_reset: 3/minute`) and §7.2 (`AUTH_BYPASS_PATHS`) mention `/auth/password-reset/`, while §5.4 (Endpoints) and §9.5 (Roadmap) omit it. Confirm whether to include `POST /api/auth/password-reset/` + `confirm/` (console/SMTP email backend) in M1/M4 or defer out of MVP.
+## Kickoff Decisions (Approved)
+1. **Local & Test Database Target:** PostgreSQL-only (Neon dev branch or local PostgreSQL; zero SQLite fallback so `select_for_update(of=('self',))` and conditional Postgres constraints run natively).
+2. **Primary Payment Provider & Store Currency:** `PaymentProvider` adapter interface with **Razorpay (`INR`)** connected as primary MVP (`PAYMENT_PROVIDER=RAZORPAY`, `STORE_CURRENCY=INR`); Stripe adapter slot preserved for future plug-in.
+3. **Password Reset Scope:** Deferred until post-Milestone 3 (staff password resets remain available via 2FA-protected Admin).
 
 ---
 
@@ -50,7 +50,7 @@
 
 ### Milestone 3 — Coupons, 3-Phase Atomic Checkout, Payment Gateways, Webhooks & TTL Reaper
 - **Dependencies:** Milestone 2 checkpoint.
-- **Teams:** `team-db` (`Coupon`, `CouponRedemption`, `Order`, `OrderItem`, `Payment`, `WebhookEvent` models/migrations/constraints) -> `team-backend` (`/api/coupons/validate/`, 3-phase lock-isolated `/api/checkout/`, `StripeProvider` & `RazorpayProvider`, raw-body webhooks `/api/payments/webhook/{stripe,razorpay}/`, `/api/orders/`, `expire_stale_pending_orders` command + concurrency/webhook tests) -> `team-security` audit.
+- **Teams:** `team-db` (`Coupon`, `CouponRedemption`, `Order`, `OrderItem`, `Payment`, `WebhookEvent` models/migrations/constraints) -> `team-backend` (`/api/coupons/validate/`, 3-phase lock-isolated `/api/checkout/`, `PaymentProvider` interface + `RazorpayProvider` (`INR`), raw-body webhook `/api/payments/webhook/razorpay/` + `/api/payments/webhook/`, `/api/orders/`, `expire_stale_pending_orders` command + concurrency/webhook tests) -> `team-security` audit.
 - **Acceptance Criteria:**
   - [ ] Concurrent last-item & single-use coupon tests prove zero overselling and zero double-redemption (`409 Conflict` / `400 Bad Request` on loser).
   - [ ] `$0.00` 100%-coupon checkout skips gateway and commits `PAID` directly; failed Phase B gateway call executes deterministic ascending-PK compensating stock & coupon rollback.
