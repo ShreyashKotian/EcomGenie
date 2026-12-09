@@ -4,6 +4,7 @@ Aligned with ECOMMERCE_ENGINEERING_BLUEPRINT.md (§4.1, §5.1, §5.3, §8.2, §9
 """
 from __future__ import annotations
 
+import importlib.util
 import os
 import sys
 from datetime import timedelta
@@ -165,7 +166,8 @@ DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
 DATABASES["default"].setdefault("OPTIONS", {})
 if _db_ssl_require:
     DATABASES["default"]["OPTIONS"]["sslmode"] = "require"
-DATABASES["default"]["OPTIONS"]["prepare_threshold"] = None
+if importlib.util.find_spec("psycopg") is not None:
+    DATABASES["default"]["OPTIONS"]["prepare_threshold"] = None
 
 AUTH_USER_MODEL = "accounts.User"
 LOGIN_URL = "two_factor:login"
