@@ -199,13 +199,13 @@ AUTH_PASSWORD_VALIDATORS = [
 # Reverse-Proxy IP Resolution Parity (DRF NUM_PROXIES vs django-axes/ipware)
 _raw_num_proxies = os.environ.get("NUM_PROXIES", "").strip()
 _raw_axes_proxy_count = os.environ.get("AXES_IPWARE_PROXY_COUNT", "").strip()
-DRF_NUM_PROXIES = int(_raw_num_proxies) if _raw_num_proxies else None
-AXES_PROXY_COUNT = int(_raw_axes_proxy_count) if _raw_axes_proxy_count else None
+_drf_num_proxies = int(_raw_num_proxies) if _raw_num_proxies else None
+_axes_proxy_count = int(_raw_axes_proxy_count) if _raw_axes_proxy_count else None
 
 if (
-    DRF_NUM_PROXIES is not None
-    and AXES_PROXY_COUNT is not None
-    and DRF_NUM_PROXIES == AXES_PROXY_COUNT
+    _drf_num_proxies is not None
+    and _axes_proxy_count is not None
+    and _drf_num_proxies == _axes_proxy_count
 ):
     raise ImproperlyConfigured(
         "Off-by-one hazard: REST_FRAMEWORK['NUM_PROXIES'] must equal AXES_IPWARE_PROXY_COUNT + 1, never equal."
@@ -245,7 +245,7 @@ REST_FRAMEWORK = {
     "PAGE_SIZE": 20,
     "COERCE_DECIMAL_TO_STRING": True,
     "EXCEPTION_HANDLER": "apps.core.exceptions.custom_exception_handler",
-    "NUM_PROXIES": DRF_NUM_PROXIES,
+    "NUM_PROXIES": _drf_num_proxies,
 }
 
 # django-axes Brute-Force Lockout Configuration
@@ -254,10 +254,10 @@ AXES_FAILURE_LIMIT = 5
 AXES_COOLOFF_TIME = timedelta(minutes=15)
 AXES_USERNAME_FORM_FIELD = "email"
 AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
-if AXES_PROXY_COUNT is not None:
+if _axes_proxy_count is not None:
     AXES_IPWARE_META_PRECEDENCE_ORDER = ["HTTP_X_FORWARDED_FOR", "REMOTE_ADDR"]
     AXES_IPWARE_PROXY_ORDER = "left-most"
-    AXES_IPWARE_PROXY_COUNT = AXES_PROXY_COUNT
+    AXES_IPWARE_PROXY_COUNT = _axes_proxy_count
     IPWARE_STRICT = False
 else:
     AXES_IPWARE_META_PRECEDENCE_ORDER = [
