@@ -11,7 +11,11 @@ class EnforceOTPAdminSite(AdminSiteOTPRequired):
         return super().has_permission(request)
 
     def login(self, request, extra_context=None):
-        if request.user.is_authenticated and request.user.is_staff:
+        if (
+            request.user.is_authenticated
+            and request.user.is_active
+            and request.user.is_staff
+        ):
             if not user_has_device(request.user):
                 return redirect(reverse("two_factor:setup"))
         return super().login(request, extra_context=extra_context)

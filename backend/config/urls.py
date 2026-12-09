@@ -6,4 +6,6 @@ from two_factor.urls import urlpatterns as tf_urls
 urlpatterns = [
     path("", include(tf_urls)),
     path(settings.ADMIN_URL, admin.site.urls),
+    path("api/auth/", include("apps.accounts.urls")),
+    path("api/", include("apps.core.urls")),
 ]
