@@ -7,7 +7,7 @@
 
 ## Current Session State
 - **Current Phase:** Pre-Milestone 1 (Multi-Agent Workspace Scaffolded — Awaiting User `"Go"` & Kickoff Decisions)
-- **Last Verified Git Checkpoint:** `PENDING_INITIAL_COMMIT`
+- **Last Verified Git Checkpoint:** `05cd281` (Baseline scaffold commit)
 - **Active Worktrees:** None
 - **Retry Counter:** `0 / 3`
 
