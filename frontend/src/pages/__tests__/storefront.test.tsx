@@ -1,13 +1,14 @@
 import "../../lib/__tests__/setupStorage";
 import "@testing-library/jest-dom/vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AxiosError, type AxiosAdapter, type AxiosResponse } from "axios";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppRoutes } from "../../App";
 import { api } from "../../lib/api";
+import { DEFAULT_SITE_CONFIG } from "../../lib/defaultSiteConfig";
 import { isImeComposingEnter } from "../../lib/ime";
 import { useAuthStore } from "../../stores/authStore";
 import { useGuestCartStore } from "../../stores/guestCartStore";
@@ -17,6 +18,7 @@ import type {
   PaginatedResponse,
   ProductDetailDTO,
   ProductListItemDTO,
+  SiteConfigDTO,
 } from "../../types/api";
 
 const MOCK_CATEGORIES: CategoryDTO[] = [
@@ -503,5 +505,232 @@ describe("Storefront pages, CWV attributes, IME guard, and guest cart merge", ()
     expect(code360Link).toHaveAttribute("target", "_blank");
     expect(code360Link).toHaveAttribute("rel", "noopener noreferrer");
     expect(code360Link.querySelector("svg")).not.toBeNull();
+  });
+
+  it("renders /about hiding empty founder/achievements by default and updates dynamically from /api/site-config/", async () => {
+    api.defaults.adapter = async (config) => {
+      throw new AxiosError("Not found", "404", config);
+    };
+
+    const firstRender = renderStorefront("/about");
+
+    expect(
+      await screen.findByRole("heading", {
+        name: DEFAULT_SITE_CONFIG.about_headline,
+      })
+    ).toBeInTheDocument();
+    expect(screen.getByText(DEFAULT_SITE_CONFIG.about_intro)).toBeInTheDocument();
+    expect(screen.getByText(DEFAULT_SITE_CONFIG.about_mission)).toBeInTheDocument();
+    expect(screen.getByText(DEFAULT_SITE_CONFIG.about_vision)).toBeInTheDocument();
+    const mainContent = screen.getByRole("main");
+    expect(
+      within(mainContent).getByRole("link", { name: /Explore Catalog/i })
+    ).toHaveAttribute("href", "/shop");
+    expect(
+      within(mainContent).getByRole("link", { name: /Contact Us/i })
+    ).toHaveAttribute("href", "/contact");
+
+    expect(
+      screen.queryByRole("heading", { name: /Leadership & Founder Note/i })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: /Milestones & Highlights/i })
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/Established/i)).not.toBeInTheDocument();
+
+    firstRender.unmount();
+
+    const customConfig: SiteConfigDTO = {
+      ...DEFAULT_SITE_CONFIG,
+      brand_name: "Aura Craft",
+      logo_text: "AC",
+      primary_color: "#112233",
+      accent_color: "#445566",
+      seo_title: "Aura Craft — Store",
+      about_headline: "Built in Jaipur for everyday utility.",
+      established_year: 2021,
+      founder_name: "Ananya Rao",
+      founder_role: "Founder & Creative Director",
+      founder_quote: "Good design should outlast seasons.",
+      achievements: [{ label: "Orders Shipped", value: "25,000+" }],
+    };
+
+    api.defaults.adapter = async (config) => {
+      if (config.url === "/api/site-config/") {
+        return makeOk(config, customConfig);
+      }
+      throw new AxiosError("Not found", "404", config);
+    };
+
+    renderStorefront("/about");
+
+    expect(
+      await screen.findByRole("heading", {
+        name: "Built in Jaipur for everyday utility.",
+      })
+    ).toBeInTheDocument();
+    expect(screen.getByText("Established 2021")).toBeInTheDocument();
+    expect(screen.getByText("Ananya Rao")).toBeInTheDocument();
+    expect(screen.getByText(/Good design should outlast seasons\./)).toBeInTheDocument();
+    expect(screen.getByText("25,000+")).toBeInTheDocument();
+    expect(screen.getByText("Orders Shipped")).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(document.title).toBe("Aura Craft — Store");
+      expect(
+        document.documentElement.style.getPropertyValue("--brand-primary")
+      ).toBe("#112233");
+      expect(
+        document.documentElement.style.getPropertyValue("--brand-accent")
+      ).toBe("#445566");
+    });
+  });
+
+  it("renders /contact, hides physical address when is_online_only=true, shows it when false, and submits POST /api/contact/", async () => {
+    const user = userEvent.setup();
+    let submittedPayload: unknown = null;
+
+    const onlineOnlyConfig: SiteConfigDTO = {
+      ...DEFAULT_SITE_CONFIG,
+      support_email: "care@skstore.in",
+      support_phone: "+91 98765 43210",
+      whatsapp_number: "+91 98765 43210",
+      is_online_only: true,
+      physical_address: "Hidden Warehouse 99, Mumbai",
+      google_maps_url: "https://maps.google.com/?q=mumbai",
+      enable_contact_form: true,
+    };
+
+    api.defaults.adapter = async (config) => {
+      if (config.url === "/api/site-config/") {
+        return makeOk(config, onlineOnlyConfig);
+      }
+      if (config.url === "/api/contact/") {
+        submittedPayload =
+          typeof config.data === "string"
+            ? JSON.parse(config.data)
+            : config.data;
+        return makeOk(
+          config,
+          { id: "inq-1", message: "Thanks! Our support team will reply soon." },
+          201
+        );
+      }
+      throw new AxiosError("Not found", "404", config);
+    };
+
+    const onlineRender = renderStorefront("/contact");
+
+    expect(
+      await screen.findByRole("link", { name: "Chat on WhatsApp" })
+    ).toHaveAttribute("href", "https://wa.me/919876543210");
+    expect(screen.queryByText("Hidden Warehouse 99, Mumbai")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: /View on Google Maps/i })
+    ).not.toBeInTheDocument();
+
+    const honeypotInput = document.querySelector(
+      'input[name="website"]'
+    ) as HTMLInputElement | null;
+    expect(honeypotInput).not.toBeNull();
+    expect(honeypotInput).toHaveAttribute("tabindex", "-1");
+    expect(honeypotInput?.closest("[aria-hidden='true']")).not.toBeNull();
+
+    await user.type(screen.getByLabelText(/Full Name/i), "Riya Sharma");
+    await user.type(screen.getByLabelText(/Email Address/i), "riya@example.com");
+    await user.type(screen.getByLabelText(/Phone Number/i), "+919811122233");
+    await user.type(screen.getByLabelText(/Subject/i), "Order delivery timing");
+    await user.type(
+      screen.getByRole("textbox", { name: /^Message$/i }),
+      "Could you share an update on order #1024?"
+    );
+    await user.click(screen.getByRole("button", { name: /Send Inquiry/i }));
+
+    expect(
+      await screen.findByText("Thanks! Our support team will reply soon.")
+    ).toBeInTheDocument();
+    expect(submittedPayload).toEqual({
+      full_name: "Riya Sharma",
+      email: "riya@example.com",
+      phone: "+919811122233",
+      subject: "Order delivery timing",
+      message: "Could you share an update on order #1024?",
+      website: "",
+    });
+
+    onlineRender.unmount();
+
+    const retailConfig: SiteConfigDTO = {
+      ...onlineOnlyConfig,
+      is_online_only: false,
+      physical_address: "221B MG Road, Bengaluru",
+      google_maps_url: "https://maps.google.com/?q=bengaluru",
+    };
+
+    api.defaults.adapter = async (config) => {
+      if (config.url === "/api/site-config/") {
+        return makeOk(config, retailConfig);
+      }
+      throw new AxiosError("Not found", "404", config);
+    };
+
+    renderStorefront("/contact");
+
+    expect(
+      await screen.findAllByText("221B MG Road, Bengaluru")
+    ).not.toHaveLength(0);
+    expect(
+      screen.getByRole("link", { name: /View on Google Maps/i })
+    ).toHaveAttribute("href", "https://maps.google.com/?q=bengaluru");
+  });
+
+  it("renders only valid https:// store social_links in footer and renders /policies/privacy safely", async () => {
+    const customConfig: SiteConfigDTO = {
+      ...DEFAULT_SITE_CONFIG,
+      social_links: {
+        instagram: "https://instagram.com/skstore",
+        facebook: "",
+        twitter: "javascript:alert(1)",
+        youtube: "http://insecure.example.com/sk",
+      },
+      policies: {
+        ...DEFAULT_SITE_CONFIG.policies,
+        privacy:
+          "We only collect data needed for fulfillment.<script>window.__xss=1</script>\n\nContact support anytime to delete your data.",
+      },
+    };
+
+    api.defaults.adapter = async (config) => {
+      if (config.url === "/api/site-config/") {
+        return makeOk(config, customConfig);
+      }
+      throw new AxiosError("Not found", "404", config);
+    };
+
+    renderStorefront("/policies/privacy");
+
+    expect(
+      await screen.findByRole("heading", { name: "Privacy Policy" })
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Starter Template Notice:/i)).toBeInTheDocument();
+    expect(
+      await screen.findByText("We only collect data needed for fulfillment.")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Contact support anytime to delete your data.")
+    ).toBeInTheDocument();
+    expect(document.querySelector("script")).toBeNull();
+
+    const instaLink = screen.getByRole("link", { name: "Instagram" });
+    expect(instaLink).toHaveAttribute("href", "https://instagram.com/skstore");
+    expect(instaLink).toHaveAttribute("target", "_blank");
+    expect(instaLink).toHaveAttribute("rel", "noopener noreferrer");
+
+    expect(screen.queryByRole("link", { name: "Facebook" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Twitter/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "YouTube" })).not.toBeInTheDocument();
+    expect(
+      screen.getByText(new RegExp(`© ${new Date().getFullYear()} SK Store`))
+    ).toBeInTheDocument();
   });
 });

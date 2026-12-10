@@ -3,12 +3,15 @@ import { Suspense, lazy } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { Layout } from "./components/Layout";
 import { ProtectedRoute } from "./components/ProtectedRoute";
+import { AboutPage } from "./pages/AboutPage";
 import { AuthPage } from "./pages/AuthPage";
 import { CartPage } from "./pages/CartPage";
 import { CatalogPage } from "./pages/CatalogPage";
+import { ContactPage } from "./pages/ContactPage";
 import { HomePage } from "./pages/HomePage";
 import { OrderDetailPage } from "./pages/OrderDetailPage";
 import { OrdersPage } from "./pages/OrdersPage";
+import { PolicyPage } from "./pages/PolicyPage";
 import { ProductDetailPage } from "./pages/ProductDetailPage";
 
 const CheckoutPage = lazy(() => import("./pages/CheckoutPage"));
@@ -33,6 +36,9 @@ export function AppRoutes() {
         <Route path="/" element={<HomePage />} />
         <Route path="/shop" element={<CatalogPage />} />
         <Route path="/product/:slug" element={<ProductDetailPage />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/contact" element={<ContactPage />} />
+        <Route path="/policies/:slug" element={<PolicyPage />} />
         <Route path="/cart" element={<CartPage />} />
         <Route path="/login" element={<AuthPage mode="login" />} />
         <Route path="/register" element={<AuthPage mode="register" />} />

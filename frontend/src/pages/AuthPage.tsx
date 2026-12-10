@@ -2,6 +2,7 @@ import { useId, useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
 import { SkBrandLogo } from "../components/SkBrandLogo";
 import { useLogin, useRegister } from "../hooks/useAuth";
+import { useSiteConfig } from "../hooks/useSiteConfig";
 import { extractApiError } from "../lib/api";
 import { resolveSafeInternalRedirect } from "../lib/sanitize";
 import { useAuthStore } from "../stores/authStore";
@@ -22,6 +23,8 @@ export function AuthPage({ mode }: AuthPageProps) {
 
   const accessToken = useAuthStore((state) => state.accessToken);
   const guestItemCount = useGuestCartStore((state) => state.items.length);
+  const { config } = useSiteConfig();
+  const brandName = config.brand_name.trim() || "SK";
 
   const loginMutation = useLogin();
   const registerMutation = useRegister();
@@ -87,11 +90,24 @@ export function AuthPage({ mode }: AuthPageProps) {
     <div className="container">
       <div className="auth-wrapper">
         <div className="surface-card">
-          <Link to="/" className="auth-brand-link" aria-label="SK Home">
-            <SkBrandLogo size={34} />
+          <Link
+            to="/"
+            className="auth-brand-link"
+            aria-label={`${brandName} Home`}
+          >
+            <SkBrandLogo
+              size={34}
+              monogram={config.logo_text}
+              brandName={brandName}
+              logoUrl={config.logo_url}
+              primaryColor={config.primary_color}
+              accentColor={config.accent_color}
+            />
           </Link>
           <h1 style={{ margin: "0 0 0.4rem", fontSize: "1.65rem" }}>
-            {isLogin ? "Sign in to SK" : "Create your SK account"}
+            {isLogin
+              ? `Sign in to ${brandName}`
+              : `Create your ${brandName} account`}
           </h1>
           <p
             style={{
@@ -249,7 +265,7 @@ export function AuthPage({ mode }: AuthPageProps) {
           >
             {isLogin ? (
               <>
-                New to SK?{" "}
+                New to {brandName}?{" "}
                 <Link to={`/register${nextQuerySuffix}`} className="text-link">
                   Create an account
                 </Link>
