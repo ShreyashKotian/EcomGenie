@@ -312,3 +312,62 @@ class TestCatalogAPI:
         missing_resp = client.get("/api/products/nonexistent-slug/")
         assert missing_resp.status_code == status.HTTP_404_NOT_FOUND
         assert missing_resp.json()["error"]["code"] == "not_found"
+
+    def test_inactive_category_products_hidden_from_list_and_detail(self):
+        archived_cat = Category.objects.create(
+            name="Hidden Category", slug="hidden-cat", is_active=False
+        )
+        hidden_prod = Product.objects.create(
+            category=archived_cat,
+            title="Secret Category Jacket",
+            slug="secret-category-jacket",
+            description="Active product under an inactive category.",
+            base_price=Decimal("3999.00"),
+            is_active=True,
+        )
+        ProductVariant.objects.create(
+            product=hidden_prod,
+            sku="HID-CAT-JKT-M",
+            size="M",
+            color="Black",
+            price=Decimal("3999.00"),
+            stock=10,
+            is_active=True,
+        )
+
+        client = APIClient()
+        list_resp = client.get("/api/products/")
+        assert list_resp.status_code == status.HTTP_200_OK
+        assert list_resp.json()["count"] == 0
+
+        cat_filter_resp = client.get("/api/products/?category=hidden-cat")
+        assert cat_filter_resp.status_code == status.HTTP_200_OK
+        assert cat_filter_resp.json()["count"] == 0
+
+        search_resp = client.get("/api/products/?search=HID-CAT-JKT-M")
+        assert search_resp.status_code == status.HTTP_200_OK
+        assert search_resp.json()["count"] == 0
+
+        detail_resp = client.get("/api/products/secret-category-jacket/")
+        assert detail_resp.status_code == status.HTTP_404_NOT_FOUND
+        assert detail_resp.json()["error"]["code"] == "not_found"
+
+    def test_search_ignores_inactive_variant_skus_and_avoids_duplicates(self):
+        self._seed_sample_catalog()
+        client = APIClient()
+
+        hidden_sku_resp = client.get("/api/products/?search=ORG-TEE-HIDDEN-XL")
+        assert hidden_sku_resp.status_code == status.HTTP_200_OK
+        assert hidden_sku_resp.json()["count"] == 0
+        assert hidden_sku_resp.json()["results"] == []
+
+        inactive_polo_sku = client.get("/api/products/?search=MER-POL-NVY-L")
+        assert inactive_polo_sku.status_code == status.HTTP_200_OK
+        assert inactive_polo_sku.json()["count"] == 0
+
+        active_multi_sku = client.get("/api/products/?search=ORG-TEE-BLK")
+        assert active_multi_sku.status_code == status.HTTP_200_OK
+        assert active_multi_sku.json()["count"] == 1
+        assert [p["slug"] for p in active_multi_sku.json()["results"]] == [
+            "organic-cotton-crew"
+        ]

@@ -314,3 +314,71 @@ class TestServerCartAPI:
         )
         assert bad_merge.status_code == status.HTTP_400_BAD_REQUEST
         assert bad_merge.json()["error"]["code"] == "validation_error"
+
+    def test_inactive_category_rejected_across_cart_add_patch_merge_and_available_stock(
+        self,
+    ):
+        ctx = self._setup_users_and_catalog()
+        archived_cat = Category.objects.create(
+            name="Archived", slug="cart-archived", is_active=False
+        )
+        archived_prod = Product.objects.create(
+            category=archived_cat,
+            title="Archived Cat Tee",
+            slug="archived-cat-tee",
+            base_price=Decimal("1599.00"),
+            is_active=True,
+        )
+        v_archived_cat = ProductVariant.objects.create(
+            product=archived_prod,
+            sku="CART-ARCH-CAT-M",
+            size="M",
+            color="Black",
+            price=Decimal("1599.00"),
+            stock=7,
+            is_active=True,
+        )
+
+        client = APIClient()
+        client.force_authenticate(user=ctx["alice"])
+
+        # 1. POST /api/cart/items/ rejects active variant under inactive category
+        add_resp = client.post(
+            "/api/cart/items/",
+            {"variant_id": str(v_archived_cat.id), "quantity": 1},
+            format="json",
+        )
+        assert add_resp.status_code == status.HTTP_400_BAD_REQUEST
+        assert add_resp.json()["error"]["code"] == "validation_error"
+
+        # 2. POST /api/cart/merge/ skips active variant under inactive category
+        merge_resp = client.post(
+            "/api/cart/merge/",
+            {"items": [{"variant_id": str(v_archived_cat.id), "quantity": 2}]},
+            format="json",
+        )
+        assert merge_resp.status_code == status.HTTP_200_OK
+        assert merge_resp.json()["items"] == []
+
+        # 3. Existing cart item whose category becomes inactive reports available_stock=0 and rejects PATCH
+        live_add = client.post(
+            "/api/cart/items/",
+            {"variant_id": str(ctx["v_tee"].id), "quantity": 1},
+            format="json",
+        )
+        assert live_add.status_code == status.HTTP_201_CREATED
+        item_id = live_add.json()["items"][0]["id"]
+
+        tee_cat = ctx["v_tee"].product.category
+        tee_cat.is_active = False
+        tee_cat.save(update_fields=["is_active"])
+
+        get_resp = client.get("/api/cart/")
+        assert get_resp.status_code == status.HTTP_200_OK
+        assert get_resp.json()["items"][0]["available_stock"] == 0
+
+        patch_resp = client.patch(
+            f"/api/cart/items/{item_id}/", {"quantity": 2}, format="json"
+        )
+        assert patch_resp.status_code == status.HTTP_400_BAD_REQUEST
+        assert patch_resp.json()["error"]["code"] == "validation_error"

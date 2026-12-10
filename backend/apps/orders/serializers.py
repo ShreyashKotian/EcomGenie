@@ -49,7 +49,11 @@ class CartItemSerializer(serializers.ModelSerializer):
 
     def get_available_stock(self, obj: CartItem) -> int:
         variant = obj.variant
-        if not variant.is_active or not variant.product.is_active:
+        if (
+            not variant.is_active
+            or not variant.product.is_active
+            or not variant.product.category.is_active
+        ):
             return 0
         return variant.stock
 
@@ -74,9 +78,9 @@ class CartSerializer(serializers.ModelSerializer):
         if prefetched is not None:
             return list(prefetched)
         return list(
-            obj.items.select_related("variant", "variant__product").order_by(
-                "variant__product__title", "variant__sku", "id"
-            )
+            obj.items.select_related(
+                "variant", "variant__product", "variant__product__category"
+            ).order_by("variant__product__title", "variant__sku", "id")
         )
 
     def get_subtotal_amount(self, obj: Cart) -> str:

@@ -28,9 +28,9 @@ from .serializers import (
 def _hydrate_cart(cart_id: uuid.UUID) -> Cart:
     items_prefetch = Prefetch(
         "items",
-        queryset=CartItem.objects.select_related("variant", "variant__product").order_by(
-            "variant__product__title", "variant__sku", "id"
-        ),
+        queryset=CartItem.objects.select_related(
+            "variant", "variant__product", "variant__product__category"
+        ).order_by("variant__product__title", "variant__sku", "id"),
         to_attr="prefetched_items",
     )
     return Cart.objects.prefetch_related(items_prefetch).get(pk=cart_id)
@@ -82,8 +82,13 @@ class CartItemCreateView(_BaseCartAPIView):
         with transaction.atomic():
             cart = self._get_or_create_locked_cart(request)
             variant = (
-                ProductVariant.objects.select_related("product")
-                .filter(pk=variant_id, is_active=True, product__is_active=True)
+                ProductVariant.objects.select_related("product", "product__category")
+                .filter(
+                    pk=variant_id,
+                    is_active=True,
+                    product__is_active=True,
+                    product__category__is_active=True,
+                )
                 .first()
             )
             if variant is None:
@@ -125,7 +130,11 @@ class CartItemDetailView(_BaseCartAPIView):
 
     def get_queryset(self) -> QuerySet[CartItem]:
         return CartItem.objects.filter(cart__user=self.request.user).select_related(
-            "cart", "cart__user", "variant", "variant__product"
+            "cart",
+            "cart__user",
+            "variant",
+            "variant__product",
+            "variant__product__category",
         )
 
     def _get_owned_item(self, request: Request, item_id: uuid.UUID) -> CartItem:
@@ -147,10 +156,14 @@ class CartItemDetailView(_BaseCartAPIView):
             cart = Cart.objects.select_for_update().get(pk=item.cart_id)
             self.check_object_permissions(request, cart)
 
-            variant = ProductVariant.objects.select_related("product").get(
-                pk=item.variant_id
-            )
-            if not variant.is_active or not variant.product.is_active:
+            variant = ProductVariant.objects.select_related(
+                "product", "product__category"
+            ).get(pk=item.variant_id)
+            if (
+                not variant.is_active
+                or not variant.product.is_active
+                or not variant.product.category.is_active
+            ):
                 raise ValidationError(
                     {"variant_id": ["Product variant is no longer active."]}
                 )
@@ -211,10 +224,13 @@ class CartMergeView(_BaseCartAPIView):
             if aggregated:
                 active_variants = {
                     v.id: v
-                    for v in ProductVariant.objects.select_related("product").filter(
+                    for v in ProductVariant.objects.select_related(
+                        "product", "product__category"
+                    ).filter(
                         pk__in=list(aggregated.keys()),
                         is_active=True,
                         product__is_active=True,
+                        product__category__is_active=True,
                         stock__gt=0,
                     )
                 }

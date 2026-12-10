@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from django.db.models import Exists, OuterRef, Prefetch, QuerySet
+from django.db.models import Exists, OuterRef, Prefetch, Q, QuerySet
 from django.http import Http404
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import generics
@@ -66,6 +66,33 @@ class CategoryListView(_CatalogCacheControlMixin, generics.ListAPIView):
         return Category.objects.filter(is_active=True).order_by("name", "id")
 
 
+class ActiveProductSearchFilter(SearchFilter):
+    """Searches title, description, or active variant SKUs without join duplicates."""
+
+    def filter_queryset(
+        self, request: Request, queryset: QuerySet, view: Any
+    ) -> QuerySet:
+        search_terms = self.get_search_terms(request)
+        if not search_terms:
+            return queryset
+
+        conditions = Q()
+        for term in search_terms:
+            active_sku_exists = Exists(
+                ProductVariant.objects.filter(
+                    product=OuterRef("pk"),
+                    is_active=True,
+                    sku__icontains=term,
+                )
+            )
+            conditions &= (
+                Q(title__icontains=term)
+                | Q(description__icontains=term)
+                | active_sku_exists
+            )
+        return queryset.filter(conditions)
+
+
 class ProductListView(_CatalogCacheControlMixin, generics.ListAPIView):
     """Paginated (20/page), filterable, searchable active product listing: GET /api/products/."""
 
@@ -73,9 +100,12 @@ class ProductListView(_CatalogCacheControlMixin, generics.ListAPIView):
     permission_classes = [AllowAny]
     throttle_classes: list[type] = []
     serializer_class = ProductListSerializer
-    filter_backends = (DjangoFilterBackend, SearchFilter, ProductOrderingFilter)
+    filter_backends = (
+        DjangoFilterBackend,
+        ActiveProductSearchFilter,
+        ProductOrderingFilter,
+    )
     filterset_class = ProductFilter
-    search_fields = ("title", "description", "variants__sku")
     ordering_fields = ("base_price", "created_at")
     ordering = ("-created_at",)
 
@@ -86,7 +116,7 @@ class ProductListView(_CatalogCacheControlMixin, generics.ListAPIView):
             stock__gt=0,
         )
         return (
-            Product.objects.filter(is_active=True)
+            Product.objects.filter(is_active=True, category__is_active=True)
             .select_related("category")
             .annotate(in_stock=Exists(in_stock_subquery))
         )
@@ -110,7 +140,7 @@ class ProductDetailView(_CatalogCacheControlMixin, generics.RetrieveAPIView):
             to_attr="active_variants",
         )
         return (
-            Product.objects.filter(is_active=True)
+            Product.objects.filter(is_active=True, category__is_active=True)
             .select_related("category")
             .prefetch_related(active_variants_prefetch)
         )
