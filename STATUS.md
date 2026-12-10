@@ -6,9 +6,9 @@
 ---
 
 ## Current Session State
-- **Current Phase:** Milestone 1 Complete — Ready for Milestone 2 (Catalog, 5-Stage Cloudinary Media Pipeline, Server Cart & Core Storefront Routes)
-- **Last Verified Git Checkpoint:** `cb162f4` (Milestone 1 verified: 23/23 `pytest` on Neon `dev`, `manage.py check` 0 issues, `pip-audit` 0 vulns, `npm audit --omit=dev` 0 vulns, `vite build` pass, 2/2 `team-security` findings fixed)
-- **Active Worktrees:** None (cleaned up `.worktrees/m1-db` and `.worktrees/m1-backend`)
+- **Current Phase:** Milestone 2 Complete — Ready for Milestone 3 (Coupons, 3-Phase Atomic Checkout, Razorpay Payments, Webhooks & TTL Reaper)
+- **Last Verified Git Checkpoint:** `55e4c3a` (Milestone 2 verified: 59/59 backend `pytest` on Neon `dev`, 10/10 frontend Vitest tests, `manage.py check` 0 issues, `tsc -b && vite build` pass, M1 re-check + M2 `team-security` audit `PASS — 0 findings`)
+- **Active Worktrees:** None (cleaned up `.worktrees/m2-db`, `.worktrees/m2-backend`, `.worktrees/m2-frontend`)
 - **Retry Counter:** `0 / 3`
 - **Active Blockers:** None
 
@@ -43,11 +43,11 @@
 - **Dependencies:** Milestone 1 checkpoint.
 - **Teams:** `team-db` (`Category`, `Product`, `ProductVariant`, `Cart`, `CartItem` models/migrations/seeders) -> `team-backend` (catalog endpoints + `ProductFilter`, Admin `ProductVariantInline` + 5-stage `python-magic`/Pillow/Cloudinary upload validator, `/api/cart/*` + `/api/cart/merge/` with `IsOwner`) + `team-frontend` (parallel worktree: `src/lib/api.ts` single-flight `refreshAccessToken()` mutex, Zustand `useAuthStore`/`useGuestCartStore`/`useUiStore`, TanStack Query setup, `/login`, `/register`, `/`, `/shop`, `/product/:slug`, `/cart`) -> `team-security` audit.
 - **Acceptance Criteria:**
-  - [ ] Catalog filtering (`category`, `min_price`, `max_price`, `search`, `ordering`) & pagination (`20/page`) pass API tests.
-  - [ ] Upload validator rejects `>5MB`, `.svg`/`image/svg+xml`, MIME mismatches, and `>4096x4096` decompression bombs, and re-encodes valid JPEG/PNG/WebP buffers.
-  - [ ] `Cart` endpoints enforce `IsOwner` (zero cross-user IDOR) and merge guest cart items clamped to available stock.
-  - [ ] Frontend parallel `401` unit test proves single-flight refresh mutex issues exactly 1 `/api/auth/token/refresh/` request; `tsc --noEmit`, Vitest, and `vite build` pass.
-  - [ ] `team-security` audit passes.
+  - [x] Catalog filtering (`category`, `min_price`, `max_price`, `search`, `ordering`) & pagination (`20/page`) pass API tests.
+  - [x] Upload validator rejects `>5MB`, `.svg`/`image/svg+xml`, MIME mismatches, and `>4096x4096` decompression bombs, and re-encodes valid JPEG/PNG/WebP buffers.
+  - [x] `Cart` endpoints enforce `IsOwner` (zero cross-user IDOR) and merge guest cart items clamped to available stock.
+  - [x] Frontend parallel `401` unit test proves single-flight refresh mutex issues exactly 1 `/api/auth/token/refresh/` request; `tsc --noEmit`, Vitest, and `vite build` pass.
+  - [x] `team-security` audit passes.
 
 ### Milestone 3 — Coupons, 3-Phase Atomic Checkout, Payment Gateways, Webhooks & TTL Reaper
 - **Dependencies:** Milestone 2 checkpoint.
