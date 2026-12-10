@@ -18,9 +18,7 @@ class CartItemSerializer(serializers.ModelSerializer):
         source="variant.product.title", read_only=True
     )
     product_slug = serializers.CharField(source="variant.product.slug", read_only=True)
-    primary_image_url = serializers.CharField(
-        source="variant.product.primary_image_url", read_only=True
-    )
+    primary_image_url = serializers.SerializerMethodField()
     sku = serializers.CharField(source="variant.sku", read_only=True)
     size = serializers.CharField(source="variant.size", read_only=True)
     color = serializers.CharField(source="variant.color", read_only=True)
@@ -47,6 +45,9 @@ class CartItemSerializer(serializers.ModelSerializer):
             "line_total",
         )
         read_only_fields = fields
+
+    def get_primary_image_url(self, obj: CartItem) -> str:
+        return obj.variant.image_url or obj.variant.product.primary_image_url
 
     def get_available_stock(self, obj: CartItem) -> int:
         variant = obj.variant

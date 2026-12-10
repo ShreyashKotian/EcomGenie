@@ -1,14 +1,25 @@
 from __future__ import annotations
 
+import io
+import json
 from datetime import timedelta
 from decimal import Decimal
+from unittest.mock import patch
 
 import pytest
+from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import override_settings
 from django.utils import timezone
+from PIL import Image
 from rest_framework import status
 from rest_framework.test import APIClient
 
+from apps.catalog.admin import ProductVariantInline
+from apps.catalog.forms import ProductAdminForm, ProductVariantAdminForm
 from apps.catalog.models import Category, Product, ProductVariant
+from apps.orders.models import Cart, CartItem
+from apps.orders.serializers import CartItemSerializer
 
 
 @pytest.mark.django_db
@@ -289,8 +300,12 @@ class TestCatalogAPI:
             "category",
             "base_price",
             "primary_image_url",
+            "gallery_images",
             "variants",
         }
+        assert detail["gallery_images"] == [
+            "https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,w_800/products/tee"
+        ]
         assert set(detail["category"].keys()) == {"id", "name", "slug"}
         assert len(detail["variants"]) == 2
         skus = [v["sku"] for v in detail["variants"]]
@@ -303,7 +318,9 @@ class TestCatalogAPI:
                 "color",
                 "price",
                 "stock",
+                "image_url",
             }
+            assert variant["image_url"] == ""
 
         inactive_resp = client.get("/api/products/unpublished-draft-jacket/")
         assert inactive_resp.status_code == status.HTTP_404_NOT_FOUND
@@ -371,3 +388,184 @@ class TestCatalogAPI:
         assert [p["slug"] for p in active_multi_sku.json()["results"]] == [
             "organic-cotton-crew"
         ]
+
+    def test_product_detail_gallery_images_and_variant_image_url(self):
+        data = self._seed_sample_catalog()
+        client = APIClient()
+
+        # 1. Explicit gallery_images and variant image_url are returned in ProductDetailDTO
+        sneaker = data["sneaker"]
+        sneaker.primary_image_url = "/products/sneaker-1.webp"
+        sneaker.gallery_images = [
+            "/products/sneaker-1.webp",
+            "/products/sneaker-2.webp",
+            "https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,w_800/products/sneaker-3.webp",
+        ]
+        sneaker.save(update_fields=["primary_image_url", "gallery_images"])
+        ProductVariant.objects.filter(product=sneaker, sku="CRT-RUN-WHT-9").update(
+            image_url="/products/sneaker-white.webp"
+        )
+        ProductVariant.objects.create(
+            product=sneaker,
+            sku="CRT-RUN-BLK-9",
+            size="UK 9",
+            color="Black",
+            price=Decimal("4399.50"),
+            stock=2,
+            image_url="https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,w_800/products/sneaker-black.webp",
+            is_active=True,
+        )
+
+        resp = client.get("/api/products/court-runner/")
+        assert resp.status_code == status.HTTP_200_OK
+        detail = resp.json()
+        assert detail["gallery_images"] == [
+            "/products/sneaker-1.webp",
+            "/products/sneaker-2.webp",
+            "https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,w_800/products/sneaker-3.webp",
+        ]
+        variants_by_sku = {v["sku"]: v for v in detail["variants"]}
+        assert variants_by_sku["CRT-RUN-WHT-9"]["image_url"] == "/products/sneaker-white.webp"
+        assert (
+            variants_by_sku["CRT-RUN-BLK-9"]["image_url"]
+            == "https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,w_800/products/sneaker-black.webp"
+        )
+
+        # 2. Empty gallery_images + empty primary_image_url -> []
+        polo_resp = client.get("/api/products/merino-polo/")
+        assert polo_resp.status_code == status.HTTP_200_OK
+        assert polo_resp.json()["gallery_images"] == []
+
+    def test_cart_item_serializer_prefers_variant_image_url_over_product_primary(self):
+        data = self._seed_sample_catalog()
+        user = get_user_model().objects.create_user(
+            username="gallery_cart_user",
+            email="gallery_cart@example.com",
+            password="Str0ng!Password123",
+        )
+        cart = Cart.objects.create(user=user)
+        tee = data["tee"]
+        v_with_img = ProductVariant.objects.get(product=tee, sku="ORG-TEE-BLK-M")
+        v_with_img.image_url = "/products/tee-black-m.webp"
+        v_with_img.save(update_fields=["image_url"])
+        v_without_img = ProductVariant.objects.get(product=tee, sku="ORG-TEE-BLK-L")
+
+        item_with_img = CartItem.objects.create(cart=cart, variant=v_with_img, quantity=1)
+        item_without_img = CartItem.objects.create(
+            cart=cart, variant=v_without_img, quantity=1
+        )
+
+        assert (
+            CartItemSerializer(item_with_img).data["primary_image_url"]
+            == "/products/tee-black-m.webp"
+        )
+        assert (
+            CartItemSerializer(item_without_img).data["primary_image_url"]
+            == tee.primary_image_url
+        )
+
+    def test_admin_form_gallery_validation_and_upload_seeding(self):
+        assert "gallery_images" in ProductAdminForm.Meta.fields
+        assert "image_url" in ProductVariantInline.fields
+
+        cat = Category.objects.create(name="Gallery Admin", slug="gallery-admin")
+
+        # Valid /products/... and https://... accepted
+        valid_form = ProductAdminForm(
+            data={
+                "category": str(cat.id),
+                "title": "Valid Gallery Product",
+                "slug": "valid-gallery-product",
+                "description": "Test",
+                "base_price": "1999.00",
+                "primary_image_url": "/products/valid-1.webp",
+                "gallery_images": json.dumps(
+                    [
+                        "/products/valid-1.webp",
+                        "https://res.cloudinary.com/demo/image/upload/valid-2.webp",
+                    ]
+                ),
+                "is_active": True,
+            }
+        )
+        assert valid_form.is_valid(), valid_form.errors
+
+        # Reject javascript:, data:, http://, protocol-relative, and path traversal
+        for unsafe_url in (
+            "javascript:alert(1)",
+            "data:image/png;base64,AAAA",
+            "http://example.com/a.webp",
+            "//evil.com/a.webp",
+            "/products/../secret.png",
+        ):
+            bad_primary = ProductAdminForm(
+                data={
+                    "category": str(cat.id),
+                    "title": "Unsafe Primary",
+                    "slug": "unsafe-primary",
+                    "base_price": "999.00",
+                    "primary_image_url": unsafe_url,
+                    "is_active": True,
+                }
+            )
+            assert bad_primary.is_valid() is False
+            assert "primary_image_url" in bad_primary.errors
+
+            bad_gallery = ProductAdminForm(
+                data={
+                    "category": str(cat.id),
+                    "title": "Unsafe Gallery",
+                    "slug": "unsafe-gallery",
+                    "base_price": "999.00",
+                    "gallery_images": json.dumps(["/products/ok.webp", unsafe_url]),
+                    "is_active": True,
+                }
+            )
+            assert bad_gallery.is_valid() is False
+            assert "gallery_images" in bad_gallery.errors
+
+            bad_variant = ProductVariantAdminForm(
+                data={
+                    "sku": "VAR-BAD-URL",
+                    "size": "M",
+                    "color": "Red",
+                    "price": "999.00",
+                    "stock": 5,
+                    "image_url": unsafe_url,
+                    "is_active": True,
+                }
+            )
+            assert bad_variant.is_valid() is False
+            assert "image_url" in bad_variant.errors
+
+        # Cloudinary upload seeds gallery_images=[primary_image_url] when empty
+        buf = io.BytesIO()
+        Image.new("RGB", (32, 32), (10, 20, 30)).save(buf, format="PNG")
+        uploaded = SimpleUploadedFile("seed.png", buf.getvalue(), content_type="image/png")
+
+        with (
+            override_settings(CLOUDINARY_CLOUD_NAME="ecom-test-cloud"),
+            patch("apps.catalog.validators.cloudinary.uploader.upload") as mock_upload,
+        ):
+            mock_upload.return_value = {
+                "public_id": "products/seeded_gal_1",
+                "secure_url": "https://res.cloudinary.com/ecom-test-cloud/image/upload/v1/products/seeded_gal_1.png",
+            }
+            upload_form = ProductAdminForm(
+                data={
+                    "category": str(cat.id),
+                    "title": "Seeded Gallery Upload",
+                    "slug": "seeded-gallery-upload",
+                    "base_price": "1499.00",
+                    "is_active": True,
+                },
+                files={"image_upload": uploaded},
+            )
+            assert upload_form.is_valid(), upload_form.errors
+            saved = upload_form.save()
+            expected_url = (
+                "https://res.cloudinary.com/ecom-test-cloud/image/upload/"
+                "f_auto,q_auto,w_800/products/seeded_gal_1"
+            )
+            assert saved.primary_image_url == expected_url
+            assert saved.gallery_images == [expected_url]
