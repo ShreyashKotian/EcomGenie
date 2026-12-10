@@ -272,3 +272,87 @@ export interface CheckoutResponseDTO {
   order: OrderDetailDTO;
   payment_session: PaymentSessionDTO | null;
 }
+
+// §5.5 Store Configuration & Customer Inquiry DTOs
+export interface SiteConfigValueItemDTO {
+  title: string;
+  description: string;
+}
+
+export interface SiteConfigAchievementDTO {
+  label: string;
+  value: string;
+}
+
+export type PolicySlug = "privacy" | "terms" | "shipping" | "refund";
+
+export type SiteConfigPoliciesDTO = Record<PolicySlug, string>;
+
+export interface SiteConfigDTO {
+  brand_name: string;
+  tagline: string;
+  short_description: string;
+  logo_text: string;
+  logo_url: string;
+  primary_color: string;
+  accent_color: string;
+  currency_code: string;
+  currency_symbol: string;
+  country_name: string;
+  hero_eyebrow: string;
+  hero_headline: string;
+  hero_subtitle: string;
+  hero_primary_cta_label: string;
+  hero_secondary_cta_label: string;
+  about_headline: string;
+  about_intro: string;
+  about_story: string;
+  established_year: number | null;
+  founder_name: string;
+  founder_role: string;
+  founder_quote: string;
+  about_mission: string;
+  about_vision: string;
+  about_values: SiteConfigValueItemDTO[];
+  why_choose_us: SiteConfigValueItemDTO[];
+  achievements: SiteConfigAchievementDTO[];
+  official_email: string;
+  support_email: string;
+  support_phone: string;
+  whatsapp_number: string;
+  is_online_only: boolean;
+  physical_address: string;
+  operating_hours: string;
+  support_hours_note: string;
+  google_maps_url: string;
+  enable_contact_form: boolean;
+  social_links: Record<string, string>;
+  footer_copyright_name: string;
+  footer_note: string;
+  show_payment_icons: boolean;
+  supported_payment_methods: string[];
+  show_author_credit: boolean;
+  author_name: string;
+  author_url: string;
+  author_linkedin_url: string;
+  author_code360_url: string;
+  seo_title: string;
+  seo_description: string;
+  shipping_notice: string;
+  policies: SiteConfigPoliciesDTO;
+  updated_at: string;
+}
+
+export interface ContactInquiryPayloadDTO {
+  full_name: string;
+  email: string;
+  phone?: string;
+  subject: string;
+  message: string;
+  website?: string;
+}
+
+export interface ContactInquiryResponseDTO {
+  id: string;
+  message: string;
+}

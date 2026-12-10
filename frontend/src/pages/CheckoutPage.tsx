@@ -12,6 +12,7 @@ import { SkBrandLogo } from "../components/SkBrandLogo";
 import { CART_QUERY_KEY, useCart, useValidateCoupon } from "../hooks/useCart";
 import { useCheckout } from "../hooks/useCheckout";
 import { ORDERS_QUERY_KEY, orderDetailQueryKey } from "../hooks/useOrders";
+import { useSiteConfig } from "../hooks/useSiteConfig";
 import { extractApiError } from "../lib/api";
 import { useImeSafeEnter } from "../lib/ime";
 import { loadRazorpayScript } from "../lib/razorpay";
@@ -44,6 +45,8 @@ export function CheckoutPage() {
   const queryClient = useQueryClient();
 
   const user = useAuthStore((state) => state.user);
+  const { config } = useSiteConfig();
+  const brandName = config.brand_name.trim() || "SK";
   const cartQuery = useCart();
   const validateCouponMutation = useValidateCoupon();
   const checkoutMutation = useCheckout();
@@ -434,8 +437,19 @@ export function CheckoutPage() {
     <div className="container">
       <div className="section-header">
         <div className="checkout-header-brand">
-          <Link to="/" className="checkout-brand-link" aria-label="SK Home">
-            <SkBrandLogo size={30} />
+          <Link
+            to="/"
+            className="checkout-brand-link"
+            aria-label={`${brandName} Home`}
+          >
+            <SkBrandLogo
+              size={30}
+              monogram={config.logo_text}
+              brandName={brandName}
+              logoUrl={config.logo_url}
+              primaryColor={config.primary_color}
+              accentColor={config.accent_color}
+            />
           </Link>
           <h1 className="section-title" style={{ fontSize: "1.875rem" }}>
             Checkout

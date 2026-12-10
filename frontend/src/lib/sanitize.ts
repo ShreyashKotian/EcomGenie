@@ -58,3 +58,50 @@ export function resolveSafeInternalRedirect(candidate: string | null | undefined
     return fallback;
   }
 }
+
+const HEX_COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
+
+export function isValidHexColor(value: string | null | undefined): value is string {
+  return typeof value === "string" && HEX_COLOR_PATTERN.test(value.trim());
+}
+
+export function isValidHttpsUrl(rawHref: string | null | undefined): rawHref is string {
+  if (!rawHref) return false;
+  const trimmed = rawHref.trim();
+  if (!trimmed) return false;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.username || parsed.password) {
+      return false;
+    }
+    return parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+export function isValidBrandLogoUrl(rawHref: string | null | undefined): rawHref is string {
+  if (!rawHref) return false;
+  const trimmed = rawHref.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
+    return true;
+  }
+  return isValidHttpsUrl(trimmed);
+}
+
+export function formatWhatsAppHref(rawNumber: string | null | undefined): string | null {
+  if (!rawNumber) return null;
+  const digits = rawNumber.replace(/\D/g, "");
+  if (digits.length < 7) return null;
+  return `https://wa.me/${digits}`;
+}
+
+export function formatTelHref(rawPhone: string | null | undefined): string | null {
+  if (!rawPhone) return null;
+  const trimmed = rawPhone.trim();
+  const hasPlus = trimmed.startsWith("+");
+  const digits = trimmed.replace(/\D/g, "");
+  if (digits.length < 7) return null;
+  return `tel:${hasPlus ? `+${digits}` : digits}`;
+}
