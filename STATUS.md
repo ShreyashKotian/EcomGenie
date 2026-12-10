@@ -6,8 +6,8 @@
 ---
 
 ## Current Session State
-- **Current Phase:** Open-Source AI-Ready Starter Kit Complete (Milestones 1–5 + Starter Kit Milestones S1–S5 Verified on `main` — Ready for GitHub Publishing / Template Promotion Upon Explicit Approval)
-- **Last Verified Git Checkpoint:** `a6fedd6` (+ `README.md`: Centralized `StoreSettings` + `ContactInquiry` + `/about`/`/contact`/`/policies`, `AGENTS.md`/`CLAUDE.md`/`docs/ai/*`, `scripts/setup.{ps1,sh}`, full `docs/*` + `docs/admin/*`, `37` sanitized live screenshots + SVG/PNG diagrams, inline-image `README.md`, isolated `Verdant Roast` dry-run, `138/138` backend `pytest`, `21/21` Vitest, `tsc --noEmit`, `vite build`, `check --deploy`, `pip-audit`, and `npm audit`)
+- **Current Phase:** Published Public Template Repository (`https://github.com/ShreyashKotian/EcomGenie`) — Saved Shipping Address Book Verified on `main`
+- **Last Verified Git Checkpoint:** `7c18303` (+ `SavedAddress` backend & Checkout Address Book: `SavedAddress` model & PostgreSQL default-address constraint, `IsOwner`-guarded `/api/auth/addresses/` CRUD, `SavedAddressInline` in Unfold `UserAdmin`, auto-prefill/save/default/delete on `/checkout`, `151/151` backend `pytest`, `23/23` Vitest, `tsc --noEmit`, `vite build`, and `check --deploy`)
 - **Active Worktrees:** None
 - **Retry Counter:** `0 / 3`
 - **Active Blockers:** None

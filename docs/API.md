@@ -41,6 +41,8 @@ All backend REST endpoints are prefixed with `/api/` (trailing slash required pe
 | `POST /api/auth/token/refresh/` | `refresh_token` cookie + `X-CSRFToken` + `Origin == FRONTEND_ORIGIN` | Rotates & blacklists old refresh token, returns `{ "access": "<jwt>" }` (`200`) |
 | `POST /api/auth/logout/` | `refresh_token` cookie + `X-CSRFToken` + `Origin == FRONTEND_ORIGIN` | Blacklists refresh token, clears cookie, emits `Clear-Site-Data` (`204`) |
 | `GET /api/auth/me/` | `Bearer <jwt>` | Returns current `UserDTO` (`id`, `email`, `username`, `phone`, `is_staff`) |
+| `GET / POST /api/auth/addresses/` | `Bearer <jwt>` (`IsOwner`) | Lists (`Array<SavedAddressDTO>`) or saves a customer shipping address (`max 20`, auto-defaults first address) |
+| `PATCH / DELETE /api/auth/addresses/<id>/` | `Bearer <jwt>` (`IsOwner`) | Updates/sets default address or deletes owned address (returning `404` for non-owned IDs) |
 | `POST /api/csp-reports/` | `AllowAny` (`30/min`, `<= 16 KB` raw body cap) | Logs browser CSP violation reports (`204`; returns `413` if `> 16 KB`) |
 
 ---
