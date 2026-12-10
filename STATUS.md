@@ -6,11 +6,11 @@
 ---
 
 ## Current Session State
-- **Current Phase:** Milestone 1 (Step 1 Root Scaffold Complete — Ready for Step 2 `team-db` once Neon `DATABASE_URL` & `DIRECT_DATABASE_URL` are added to `backend/.env`)
-- **Last Verified Git Checkpoint:** `354ab70` (Milestone 1 pre-builder root scaffold; `pip-audit`, `npm audit --omit=dev`, and `vite build` verified)
-- **Active Worktrees:** None
+- **Current Phase:** Milestone 1 Complete — Ready for Milestone 2 (Catalog, 5-Stage Cloudinary Media Pipeline, Server Cart & Core Storefront Routes)
+- **Last Verified Git Checkpoint:** `cb162f4` (Milestone 1 verified: 23/23 `pytest` on Neon `dev`, `manage.py check` 0 issues, `pip-audit` 0 vulns, `npm audit --omit=dev` 0 vulns, `vite build` pass, 2/2 `team-security` findings fixed)
+- **Active Worktrees:** None (cleaned up `.worktrees/m1-db` and `.worktrees/m1-backend`)
 - **Retry Counter:** `0 / 3`
-- **Active Blockers:** `backend/.env` needs `DATABASE_URL` (pooled `-pooler?sslmode=require`) and `DIRECT_DATABASE_URL` (unpooled `?sslmode=require`) before spawning `team-db` to run PostgreSQL migrations.
+- **Active Blockers:** None
 
 ---
 
@@ -31,13 +31,13 @@
   3. **`team-backend`** (Worktree 2, after `team-db` merge): Implement standard error handler, `EdgeScopedRateThrottle`, `/api/auth/{csrf,register,login,token/refresh,logout,me}/` (`HttpOnly` refresh cookie + rotation/blacklist + `csrf_protect` + `Origin` pin + `Clear-Site-Data`), `/api/csp-reports/` (`<=16KB` raw body cap + custom report parsers), secret `ADMIN_URL` + `EnforceOTPAdminSite` (`CustomAdminConfig`), and auth/lockout/throttle regression tests.
   4. **`team-security`:** Read-only audit of M1 auth, cookie, CSRF, `django-axes`, throttle, and settings diff.
 - **Acceptance Criteria:**
-  - [ ] `python manage.py migrate` and `python manage.py check` pass with 0 issues.
-  - [ ] Login sets `HttpOnly; SameSite=Lax` refresh cookie and returns 10-min access JWT; refresh rotates & blacklists prior `jti`; logout emits `Clear-Site-Data`.
-  - [ ] Refresh & logout reject missing/invalid `X-CSRFToken` (`403`) and mismatched `Origin` (`403`).
-  - [ ] Regression test passes: 5 failed `/api/auth/login/` attempts lock out the 6th attempt even with the valid password (`AccessAttempt.username == email`).
-  - [ ] Regression test passes: 35 `/api/csp-reports/` requests with rotating `X-Forwarded-For` yield 30 `204`s and 5 `429`s, and `>16KB` body returns `413`.
-  - [ ] Secret `ADMIN_URL` enforces `EnforceOTPAdminSite` (`is_verified()`) and redirects unenrolled staff to `two_factor:setup`; `/admin/` returns `404`.
-  - [ ] `team-security` audit passes with 0 unresolved findings.
+  - [x] `python manage.py migrate` and `python manage.py check` pass with 0 issues.
+  - [x] Login sets `HttpOnly; SameSite=Lax` refresh cookie and returns 10-min access JWT; refresh rotates & blacklists prior `jti`; logout emits `Clear-Site-Data`.
+  - [x] Refresh & logout reject missing/invalid `X-CSRFToken` (`403`) and mismatched `Origin` (`403`).
+  - [x] Regression test passes: 5 failed `/api/auth/login/` attempts lock out the 6th attempt even with the valid password (`AccessAttempt.username == email`).
+  - [x] Regression test passes: 35 `/api/csp-reports/` requests with rotating `X-Forwarded-For` yield 30 `204`s and 5 `429`s, and `>16KB` body returns `413`.
+  - [x] Secret `ADMIN_URL` enforces `EnforceOTPAdminSite` (`is_verified()`) and redirects unenrolled staff to `two_factor:setup`; `/admin/` returns `404`.
+  - [x] `team-security` audit passes with 0 unresolved findings.
 
 ### Milestone 2 — Catalog, 5-Stage Cloudinary Media Pipeline & Server Cart
 - **Dependencies:** Milestone 1 checkpoint.
