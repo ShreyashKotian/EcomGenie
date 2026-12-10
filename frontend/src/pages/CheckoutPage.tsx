@@ -8,6 +8,7 @@ import {
   type FormEvent,
 } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
+import { SkBrandLogo } from "../components/SkBrandLogo";
 import { CART_QUERY_KEY, useCart, useValidateCoupon } from "../hooks/useCart";
 import { useCheckout } from "../hooks/useCheckout";
 import { ORDERS_QUERY_KEY, orderDetailQueryKey } from "../hooks/useOrders";
@@ -313,7 +314,7 @@ export function CheckoutPage() {
             key: razorpayKeyId,
             amount: paymentSession.amount_minor,
             currency: paymentSession.currency,
-            name: "EcomSite",
+            name: "SK",
             description: `Order #${order.order_number}`,
             order_id: paymentSession.provider_order_id,
             prefill: {
@@ -432,9 +433,14 @@ export function CheckoutPage() {
   return (
     <div className="container">
       <div className="section-header">
-        <h1 className="section-title" style={{ fontSize: "1.875rem" }}>
-          Checkout
-        </h1>
+        <div className="checkout-header-brand">
+          <Link to="/" className="checkout-brand-link" aria-label="SK Home">
+            <SkBrandLogo size={30} />
+          </Link>
+          <h1 className="section-title" style={{ fontSize: "1.875rem" }}>
+            Checkout
+          </h1>
+        </div>
         <Link to="/cart" className="text-link">
           &larr; Edit Cart
         </Link>

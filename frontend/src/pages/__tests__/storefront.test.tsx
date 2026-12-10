@@ -137,7 +137,7 @@ describe("Storefront pages, CWV attributes, IME guard, and guest cart merge", ()
     renderStorefront("/");
 
     const heroImg = screen.getByAltText(
-      /EcomSite seasonal collection showcase/i
+      /SK seasonal collection showcase/i
     );
     expect(heroImg.closest("picture")).not.toBeNull();
     expect(heroImg).toHaveAttribute("fetchpriority", "high");
@@ -451,5 +451,57 @@ describe("Storefront pages, CWV attributes, IME guard, and guest cart merge", ()
     expect(guestItems[0].primary_image_url).toBe(
       "https://cdn.example.com/mug-sage.webp"
     );
+  });
+
+  it("renders SK SVG logo home link and global footer attribution with external developer profile links", async () => {
+    api.defaults.adapter = async (config) => {
+      if (config.url === "/api/categories/") {
+        return makeOk(config, MOCK_CATEGORIES);
+      }
+      if (config.url === "/api/products/") {
+        return makeOk(config, MOCK_PRODUCTS);
+      }
+      throw new AxiosError("Not found", "404", config);
+    };
+
+    renderStorefront("/");
+
+    const logoLink = screen.getByRole("link", { name: "SK Home" });
+    expect(logoLink).toHaveAttribute("href", "/");
+    const logoSvg = logoLink.querySelector("svg");
+    expect(logoSvg).not.toBeNull();
+    expect(logoSvg).toHaveAttribute("aria-hidden", "true");
+    expect(logoSvg).toHaveAttribute("viewBox", "0 0 40 40");
+
+    expect(
+      screen.getByText(/SK Store • Verified INR Pricing & Atomic Inventory • Secure Checkout/)
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Powered by/i)).toBeInTheDocument();
+
+    const portfolioLink = screen.getByRole("link", { name: "ShreyashK" });
+    expect(portfolioLink).toHaveAttribute(
+      "href",
+      "https://shreyashkotian.vercel.app"
+    );
+    expect(portfolioLink).toHaveAttribute("target", "_blank");
+    expect(portfolioLink).toHaveAttribute("rel", "noopener noreferrer");
+
+    const linkedInLink = screen.getByRole("link", { name: "LinkedIn" });
+    expect(linkedInLink).toHaveAttribute(
+      "href",
+      "https://www.linkedin.com/in/shreyashkotian"
+    );
+    expect(linkedInLink).toHaveAttribute("target", "_blank");
+    expect(linkedInLink).toHaveAttribute("rel", "noopener noreferrer");
+    expect(linkedInLink.querySelector("svg")).not.toBeNull();
+
+    const code360Link = screen.getByRole("link", { name: "Code360" });
+    expect(code360Link).toHaveAttribute(
+      "href",
+      "https://www.naukri.com/code360/profile/9a5d3fa0-9066-49ff-bafb-f97b25cacc33"
+    );
+    expect(code360Link).toHaveAttribute("target", "_blank");
+    expect(code360Link).toHaveAttribute("rel", "noopener noreferrer");
+    expect(code360Link.querySelector("svg")).not.toBeNull();
   });
 });
