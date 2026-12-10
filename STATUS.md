@@ -6,9 +6,9 @@
 ---
 
 ## Current Session State
-- **Current Phase:** Milestone 2 Complete — Ready for Milestone 3 (Coupons, 3-Phase Atomic Checkout, Razorpay Payments, Webhooks & TTL Reaper)
-- **Last Verified Git Checkpoint:** `55e4c3a` (Milestone 2 verified: 59/59 backend `pytest` on Neon `dev`, 10/10 frontend Vitest tests, `manage.py check` 0 issues, `tsc -b && vite build` pass, M1 re-check + M2 `team-security` audit `PASS — 0 findings`)
-- **Active Worktrees:** None (cleaned up `.worktrees/m2-db`, `.worktrees/m2-backend`, `.worktrees/m2-frontend`)
+- **Current Phase:** Milestone 3 Complete — Ready for Milestone 4 (Checkout & Orders Storefront UI, Razorpay Modal, Native `<dialog>` & CWV Polish)
+- **Last Verified Git Checkpoint:** `748f3c2` (Milestone 3 verified: 83/83 backend `pytest` on Neon `dev` incl. multi-threaded concurrency race tests, 10/10 frontend Vitest tests, `manage.py check` 0 issues, `tsc -b && vite build` pass, `team-security` audit `PASS — 0 findings across 16 audited files`)
+- **Active Worktrees:** None (cleaned up `.worktrees/m3-db` and `.worktrees/m3-backend`)
 - **Retry Counter:** `0 / 3`
 - **Active Blockers:** None
 
@@ -53,11 +53,11 @@
 - **Dependencies:** Milestone 2 checkpoint.
 - **Teams:** `team-db` (`Coupon`, `CouponRedemption`, `Order`, `OrderItem`, `Payment`, `WebhookEvent` models/migrations/constraints) -> `team-backend` (`/api/coupons/validate/`, 3-phase lock-isolated `/api/checkout/`, `PaymentProvider` interface + `RazorpayProvider` (`INR`), raw-body webhook `/api/payments/webhook/razorpay/` + `/api/payments/webhook/`, `/api/orders/`, `expire_stale_pending_orders` command + concurrency/webhook tests) -> `team-security` audit.
 - **Acceptance Criteria:**
-  - [ ] Concurrent last-item & single-use coupon tests prove zero overselling and zero double-redemption (`409 Conflict` / `400 Bad Request` on loser).
-  - [ ] `$0.00` 100%-coupon checkout skips gateway and commits `PAID` directly; failed Phase B gateway call executes deterministic ascending-PK compensating stock & coupon rollback.
-  - [ ] Webhooks verify raw `request.body` signatures, reject tampered/replayed payloads (`400`), deduplicate repeat deliveries (`200` no-op via `WebhookEvent`), keep retryable failures `PENDING`, and auto-refund late settlements on `CANCELLED` orders.
-  - [ ] `expire_stale_pending_orders` cancels expired `PENDING` orders outside DB locks and restores stock/coupons idempotently.
-  - [ ] `team-security` audit passes.
+  - [x] Concurrent last-item & single-use coupon tests prove zero overselling and zero double-redemption (`409 Conflict` / `400 Bad Request` on loser).
+  - [x] `$0.00` 100%-coupon checkout skips gateway and commits `PAID` directly; failed Phase B gateway call executes deterministic ascending-PK compensating stock & coupon rollback.
+  - [x] Webhooks verify raw `request.body` signatures, reject tampered/replayed payloads (`400`), deduplicate repeat deliveries (`200` no-op via `WebhookEvent`), keep retryable failures `PENDING`, and auto-refund late settlements on `CANCELLED` orders.
+  - [x] `expire_stale_pending_orders` cancels expired `PENDING` orders outside DB locks and restores stock/coupons idempotently.
+  - [x] `team-security` audit passes.
 
 ### Milestone 4 — Checkout & Orders Storefront UI, Native `<dialog>` & CWV Polish
 - **Dependencies:** Milestone 3 checkpoint.
