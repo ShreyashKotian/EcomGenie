@@ -8,6 +8,8 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError
 from rest_framework import serializers
 
+from .models import SavedAddress
+
 User = get_user_model()
 
 
@@ -77,3 +79,97 @@ class RegisterSerializer(serializers.Serializer):
             raise serializers.ValidationError(
                 {"email": ["User with this email or username already exists."]}
             ) from exc
+
+
+class SavedAddressSerializer(serializers.ModelSerializer):
+    """Validates and serializes SavedAddressDTO per CONTRACTS.md §5.6."""
+
+    label = serializers.CharField(
+        max_length=40,
+        required=False,
+        allow_blank=True,
+        default="Home",
+        trim_whitespace=True,
+    )
+    full_name = serializers.CharField(
+        max_length=120, required=True, allow_blank=False, trim_whitespace=True
+    )
+    line1 = serializers.CharField(
+        max_length=255, required=True, allow_blank=False, trim_whitespace=True
+    )
+    line2 = serializers.CharField(
+        max_length=255,
+        required=False,
+        allow_blank=True,
+        default="",
+        trim_whitespace=True,
+    )
+    city = serializers.CharField(
+        max_length=120, required=True, allow_blank=False, trim_whitespace=True
+    )
+    state = serializers.CharField(
+        max_length=120, required=True, allow_blank=False, trim_whitespace=True
+    )
+    postal_code = serializers.CharField(
+        max_length=32, required=True, allow_blank=False, trim_whitespace=True
+    )
+    country = serializers.CharField(
+        max_length=64,
+        required=False,
+        allow_blank=True,
+        default="India",
+        trim_whitespace=True,
+    )
+    phone = serializers.CharField(
+        max_length=32, required=True, allow_blank=False, trim_whitespace=True
+    )
+    is_default = serializers.BooleanField(required=False, default=False)
+
+    class Meta:
+        model = SavedAddress
+        fields = (
+            "id",
+            "label",
+            "full_name",
+            "line1",
+            "line2",
+            "city",
+            "state",
+            "postal_code",
+            "country",
+            "phone",
+            "is_default",
+            "created_at",
+            "updated_at",
+        )
+        read_only_fields = ("id", "created_at", "updated_at")
+
+    def validate_label(self, value: str) -> str:
+        cleaned = value.strip()
+        return cleaned or "Home"
+
+    def validate_country(self, value: str) -> str:
+        cleaned = value.strip()
+        return cleaned or "India"
+
+    def validate_line2(self, value: str) -> str:
+        return value.strip()
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        for field in (
+            "full_name",
+            "line1",
+            "city",
+            "state",
+            "postal_code",
+            "country",
+            "phone",
+        ):
+            if field in attrs:
+                cleaned = attrs[field].strip()
+                if not cleaned:
+                    raise serializers.ValidationError(
+                        {field: ["This field may not be blank."]}
+                    )
+                attrs[field] = cleaned
+        return attrs

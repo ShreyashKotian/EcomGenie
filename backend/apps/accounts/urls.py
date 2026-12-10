@@ -7,6 +7,8 @@ from .views import (
     LogoutView,
     MeView,
     RegisterView,
+    SavedAddressDetailView,
+    SavedAddressListCreateView,
 )
 
 app_name = "accounts"
@@ -18,4 +20,10 @@ urlpatterns = [
     path("token/refresh/", CookieTokenRefreshView.as_view(), name="token-refresh"),
     path("logout/", LogoutView.as_view(), name="logout"),
     path("me/", MeView.as_view(), name="me"),
+    path("addresses/", SavedAddressListCreateView.as_view(), name="address-list"),
+    path(
+        "addresses/<uuid:pk>/",
+        SavedAddressDetailView.as_view(),
+        name="address-detail",
+    ),
 ]
