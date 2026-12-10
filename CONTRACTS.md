@@ -24,7 +24,8 @@
 
 | Domain Rule | Type / Constraint Specification |
 |---|---|
-| **Primary Keys** | `UUIDField(primary_key=True, default=uuid.uuid4, editable=False)` on all domain entities (`User`, `Category`, `Product`, `ProductVariant`, `Cart`, `CartItem`, `Coupon`, `CouponRedemption`, `Order`, `OrderItem`, `Payment`, `WebhookEvent`, `ChatSession`, `ChatMessage`). |
+| **Primary Keys** | `UUIDField(primary_key=True, default=uuid.uuid4, editable=False)` on all domain entities (`User`, `Category`, `Product`, `ProductVariant`, `Cart`, `CartItem`, `Coupon`, `CouponRedemption`, `Order`, `OrderItem`, `Payment`, `WebhookEvent`, `StoreSettings`, `ContactInquiry`, `ChatSession`, `ChatMessage`). |
+| **Store Settings Singleton** | `StoreSettings.singleton_key = CharField(max_length=16, unique=True, default="default", editable=False)`; accessed via `StoreSettings.get_solo()`. Hex colors (`primary_color`, `accent_color`) must match `^#[0-9a-fA-F]{6}$`; external URLs in `social_links`, `google_maps_url`, and `author_*_url` must be `https://...` (or blank). |
 | **Catalog & Order Money** | `DecimalField(max_digits=10, decimal_places=2)` serialized as fixed 2-decimal string `"49.99"` in JSON (`COERCE_DECIMAL_TO_STRING = True`). **Never** `FloatField`. |
 | **Gateway Minor Units** | `Payment.amount_minor = BigIntegerField()` (integer cents for USD or paise for INR). |
 | **Timestamps** | Timezone-aware UTC (`USE_TZ = True`), ISO-8601 strings in JSON (`"2026-12-10T00:00:00Z"`). |
@@ -124,6 +125,13 @@ All `4xx`/`5xx` API responses return a normalized JSON object:
 | `POST /api/payments/webhook/stripe/` | `AllowAny` (`auth=[]`, `@csrf_exempt`) | Raw `request.body` + `Stripe-Signature` | `200` `{ "status": "ok" }` (`400` on invalid signature) |
 | `POST /api/payments/webhook/razorpay/` | `AllowAny` (`auth=[]`, `@csrf_exempt`) | Raw `request.body` + `X-Razorpay-Signature` | `200` `{ "status": "ok" }` (`400` on invalid signature) |
 | `POST /api/payments/webhook/` | `AllowAny` (`auth=[]`, `@csrf_exempt`) | Compatibility router requiring mutually exclusive `Stripe-Signature` XOR `X-Razorpay-Signature` | `200` `{ "status": "ok" }` (`400` if ambiguous/invalid) |
+
+### 5.5 Store Configuration & Customer Inquiry Endpoints (`/api/site-config/` & `/api/contact/`)
+
+| Method & Path | Auth / Throttle | Request Body | Success Response |
+|---|---|---|---|
+| `GET /api/site-config/` | `AllowAny` | — | `200` `SiteConfigDTO`: `{ "brand_name": str, "tagline": str, "short_description": str, "logo_text": str, "logo_url": str, "primary_color": "#RRGGBB", "accent_color": "#RRGGBB", "currency_code": str, "currency_symbol": str, "country_name": str, "hero_eyebrow": str, "hero_headline": str, "hero_subtitle": str, "hero_primary_cta_label": str, "hero_secondary_cta_label": str, "about_headline": str, "about_intro": str, "about_story": str, "established_year": int \| null, "founder_name": str, "founder_role": str, "founder_quote": str, "about_mission": str, "about_vision": str, "about_values": Array<{ "title": str, "description": str }>, "why_choose_us": Array<{ "title": str, "description": str }>, "achievements": Array<{ "label": str, "value": str }>, "official_email": str, "support_email": str, "support_phone": str, "whatsapp_number": str, "is_online_only": bool, "physical_address": str, "operating_hours": str, "support_hours_note": str, "google_maps_url": str, "enable_contact_form": bool, "social_links": Record<string, string>, "footer_copyright_name": str, "footer_note": str, "show_payment_icons": bool, "supported_payment_methods": Array<str>, "show_author_credit": bool, "author_name": str, "author_url": str, "author_linkedin_url": str, "author_code360_url": str, "seo_title": str, "seo_description": str, "shipping_notice": str, "policies": { "privacy": str, "terms": str, "shipping": str, "refund": str }, "updated_at": iso }` |
+| `POST /api/contact/` | `AllowAny` (`auth=[]`), `contact` (`5/min`) | `{ "full_name": str, "email": str, "phone"?: str, "subject": str, "message": str, "website"?: str }` *(honeypot `website` must be empty; returns `400` if populated or if `enable_contact_form` is `False`)* | `201` `{ "id": uuid, "message": str }` |
 
 ---
 
