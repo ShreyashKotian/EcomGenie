@@ -1,5 +1,5 @@
 const PLACEHOLDER_SVG_DATA_URI =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='800' viewBox='0 0 800 800'%3E%3Crect width='800' height='800' fill='%23eef2ff'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%234338ca' font-family='system-ui,sans-serif' font-size='28' font-weight='600'%3EEcomSite%3C/text%3E%3C/svg%3E";
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='800' viewBox='0 0 800 800'%3E%3Crect width='800' height='800' fill='%23eef2ff'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%234338ca' font-family='system-ui,sans-serif' font-size='28' font-weight='600'%3ESK%3C/text%3E%3C/svg%3E";
 
 export interface ResponsiveImageProps {
   src: string;

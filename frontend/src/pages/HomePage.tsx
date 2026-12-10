@@ -42,7 +42,7 @@ export function HomePage() {
         <div className="hero-media">
           <ResponsiveImage
             src={HERO_ARTWORK_URI}
-            alt="EcomSite seasonal collection showcase"
+            alt="SK seasonal collection showcase"
             width={1200}
             height={640}
             priority={true}

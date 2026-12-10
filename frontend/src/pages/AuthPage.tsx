@@ -1,5 +1,6 @@
 import { useId, useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
+import { SkBrandLogo } from "../components/SkBrandLogo";
 import { useLogin, useRegister } from "../hooks/useAuth";
 import { extractApiError } from "../lib/api";
 import { resolveSafeInternalRedirect } from "../lib/sanitize";
@@ -86,8 +87,11 @@ export function AuthPage({ mode }: AuthPageProps) {
     <div className="container">
       <div className="auth-wrapper">
         <div className="surface-card">
+          <Link to="/" className="auth-brand-link" aria-label="SK Home">
+            <SkBrandLogo size={34} />
+          </Link>
           <h1 style={{ margin: "0 0 0.4rem", fontSize: "1.65rem" }}>
-            {isLogin ? "Sign in to EcomSite" : "Create your EcomSite account"}
+            {isLogin ? "Sign in to SK" : "Create your SK account"}
           </h1>
           <p
             style={{
@@ -245,7 +249,7 @@ export function AuthPage({ mode }: AuthPageProps) {
           >
             {isLogin ? (
               <>
-                New to EcomSite?{" "}
+                New to SK?{" "}
                 <Link to={`/register${nextQuerySuffix}`} className="text-link">
                   Create an account
                 </Link>
