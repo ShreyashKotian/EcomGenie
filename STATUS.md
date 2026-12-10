@@ -6,8 +6,8 @@
 ---
 
 ## Current Session State
-- **Current Phase:** Milestone 5 Complete (MVP Production-Ready — Optional Post-MVP Milestone 6 AI Assistant or Live Cloud Deployment Awaiting Explicit User Approval)
-- **Last Verified Git Checkpoint:** `664c33b` (**SK** SVG monogram branding, matching `.svg`/`.ico`/`.png` favicons, updated HTML metadata, and global footer attribution + LinkedIn/Code360 profile links verified via `tsc --noEmit`, `18/18` Vitest tests, `vite build`, and live browser check; builds on Unfold Admin `f8cf8f9`, multi-image catalog `597ebc1`, and M5 `f2825fe`)
+- **Current Phase:** Open-Source AI-Ready Starter Kit Complete (Milestones 1–5 + Starter Kit Milestones S1–S5 Verified on `main` — Ready for GitHub Publishing / Template Promotion Upon Explicit Approval)
+- **Last Verified Git Checkpoint:** `a6fedd6` (+ `README.md`: Centralized `StoreSettings` + `ContactInquiry` + `/about`/`/contact`/`/policies`, `AGENTS.md`/`CLAUDE.md`/`docs/ai/*`, `scripts/setup.{ps1,sh}`, full `docs/*` + `docs/admin/*`, `37` sanitized live screenshots + SVG/PNG diagrams, inline-image `README.md`, isolated `Verdant Roast` dry-run, `138/138` backend `pytest`, `21/21` Vitest, `tsc --noEmit`, `vite build`, `check --deploy`, `pip-audit`, and `npm audit`)
 - **Active Worktrees:** None
 - **Retry Counter:** `0 / 3`
 - **Active Blockers:** None
@@ -77,3 +77,13 @@
 ### Milestone 6 (Optional / Post-MVP Extension) — ASGI SSE AI Shopping Assistant (`pgvector`)
 - **Dependencies:** Milestone 5 release checkpoint + explicit user approval to start Phase 6.
 - **Scope:** Neon `pgvector` `ProductEmbedding` + `ChatSession`/`ChatMessage` (`team-db`), ASGI `UvicornWorker` `POST /api/chat/stream/` with Pydantic read/proposal-only tools & PII redaction (`team-backend`), and `<dialog popover>` `fetch` `ReadableStream` drawer with Trusted Types `DOMPurify` + `new URL()` link origin pinning (`team-frontend`) + `team-security` OWASP LLM Top 10 audit.
+
+---
+
+## Starter Kit Transformation Milestones (S1–S5)
+
+- [x] **Milestone S1 (`2f1c831` / `51fcf92`):** Centralized `StoreSettings` singleton (`GET /api/site-config/`), `ContactInquiry` (`POST /api/contact/` + honeypot + `5/min` throttle), 6-tab `StoreSettingsAdmin` & `ContactInquiryAdmin` in Unfold, dynamic `/about`, `/contact`, `/policies/:slug`, CSS theme sync, and conditional social/address rendering.
+- [x] **Milestone S2 (`7fdb51a`):** Cross-platform AI Agent instruction system (`AGENTS.md`, `CLAUDE.md`, `.agents/rules/starter_kit_onboarding.md`, `docs/ai/*`), `manage.py apply_store_settings`, and non-destructive `scripts/setup.{ps1,sh}` setup scripts.
+- [x] **Milestone S3 (`9cfa315`):** MIT `LICENSE`, `.env.example`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, `docs/*.md`, and dedicated `docs/admin/*.md` suite.
+- [x] **Milestone S4 (`a6fedd6`):** Sanitized Neon `dev` demo orders/inquiries, `27` live desktop & mobile PNG screenshots (`docs/images/screenshots/*`, `docs/images/admin/screenshots/*`), `project-banner.png`, `admin-overview.png`, `ai-onboarding.png`, and `7` dark-theme SVG workflow/architecture diagrams.
+- [x] **Milestone S5:** Visual inline-image `README.md` (`42` verified embedded images across Markdown docs, `134` resolved relative links), isolated `Verdant Roast` onboarding dry-run, `138/138` backend `pytest`, `21/21` Vitest, `tsc --noEmit`, `vite build`, `check --deploy`, `pip-audit`, and `npm audit --omit=dev`.
