@@ -39,7 +39,7 @@ class ProductVariantSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ProductVariant
-        fields = ("id", "sku", "size", "color", "price", "stock")
+        fields = ("id", "sku", "size", "color", "price", "stock", "image_url")
         read_only_fields = fields
 
 
@@ -67,6 +67,7 @@ class ProductDetailSerializer(serializers.ModelSerializer):
     """Full product detail DTO for GET /api/products/<slug>/ (CONTRACTS.md §5.2)."""
 
     category = ProductDetailCategorySerializer(read_only=True)
+    gallery_images = serializers.SerializerMethodField()
     variants = ProductVariantSerializer(
         source="active_variants", many=True, read_only=True
     )
@@ -81,6 +82,17 @@ class ProductDetailSerializer(serializers.ModelSerializer):
             "category",
             "base_price",
             "primary_image_url",
+            "gallery_images",
             "variants",
         )
         read_only_fields = fields
+
+    def get_gallery_images(self, obj: Product) -> list[str]:
+        gallery = [
+            url for url in (obj.gallery_images or []) if isinstance(url, str) and url
+        ]
+        if gallery:
+            return gallery
+        if obj.primary_image_url:
+            return [obj.primary_image_url]
+        return []

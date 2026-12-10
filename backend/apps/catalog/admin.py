@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .forms import ProductAdminForm
+from .forms import ProductAdminForm, ProductVariantAdminForm
 from .models import Category, Product, ProductVariant
 
 
@@ -15,8 +15,9 @@ class CategoryAdmin(admin.ModelAdmin):
 
 class ProductVariantInline(admin.TabularInline):
     model = ProductVariant
+    form = ProductVariantAdminForm
     extra = 1
-    fields = ("sku", "size", "color", "price", "stock", "is_active")
+    fields = ("sku", "size", "color", "price", "stock", "image_url", "is_active")
 
 
 @admin.register(Product)
