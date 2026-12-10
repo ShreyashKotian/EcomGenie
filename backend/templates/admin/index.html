@@ -1,0 +1,49 @@
+{% extends 'admin/base.html' %}
+
+{% load i18n unfold %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('EcomSite Operations') }}{% endblock %}
+
+{% block branding %}
+    {% include "unfold/helpers/site_branding.html" %}
+{% endblock %}
+
+{% block content %}
+    {% if dashboard_kpis %}
+        <div class="flex flex-col gap-6 mb-8">
+            <div class="flex flex-col lg:flex-row gap-4">
+                {% for kpi in dashboard_kpis %}
+                    {% component "unfold/components/card.html" with class="lg:w-1/4" label=kpi.badge href=kpi.href %}
+                        {% component "unfold/components/text.html" with class="text-subtle font-medium mb-1" %}
+                            {{ kpi.label }}
+                        {% endcomponent %}
+                        {% component "unfold/components/title.html" %}
+                            {{ kpi.value }}
+                        {% endcomponent %}
+                        {% if kpi.caption %}
+                            {% component "unfold/components/text.html" with class="text-subtle mt-2 text-xs" %}
+                                {{ kpi.caption }}
+                            {% endcomponent %}
+                        {% endif %}
+                    {% endcomponent %}
+                {% endfor %}
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-6">
+                {% if recent_orders_table %}
+                    {% component "unfold/components/card.html" with class="lg:w-2/3" title="Recent Orders" description="Latest checkout activity across INR transactions" title_icon="shopping_cart" %}
+                        {% component "unfold/components/table.html" with table=recent_orders_table card_included=1 striped=1 %}{% endcomponent %}
+                    {% endcomponent %}
+                {% endif %}
+
+                {% if low_stock_table %}
+                    {% component "unfold/components/card.html" with class="lg:w-1/3" title="Low-Stock Alerts" description="Active variants with 5 or fewer units left" title_icon="inventory_2" %}
+                        {% component "unfold/components/table.html" with table=low_stock_table card_included=1 striped=1 %}{% endcomponent %}
+                    {% endcomponent %}
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+
+    {% include "unfold/helpers/dashboard_default.html" %}
+{% endblock %}

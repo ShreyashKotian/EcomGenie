@@ -1,0 +1,224 @@
+{% load i18n static %}
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}{% trans "Staff Two-Factor Authentication" %}{% endblock %} | EcomSite Operations</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="NONE,NOARCHIVE">
+  <link href="{% static 'unfold/fonts/inter/styles.css' %}" rel="stylesheet">
+  <link href="{% static 'unfold/fonts/material-symbols/styles.css' %}" rel="stylesheet">
+  <link href="{% static 'unfold/css/styles.css' %}" rel="stylesheet">
+  <style>
+    :root {
+      --tf-bg: #f8fafc;
+      --tf-card: #ffffff;
+      --tf-border: #e2e8f0;
+      --tf-text: #0f172a;
+      --tf-muted: #64748b;
+      --tf-primary: #4f46e5;
+      --tf-primary-hover: #4338ca;
+      --tf-danger-bg: #fef2f2;
+      --tf-danger-border: #fecaca;
+      --tf-danger-text: #b91c1c;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --tf-bg: #0f172a;
+        --tf-card: #1e293b;
+        --tf-border: #334155;
+        --tf-text: #f8fafc;
+        --tf-muted: #94a3b8;
+        --tf-primary: #6366f1;
+        --tf-primary-hover: #4f46e5;
+        --tf-danger-bg: rgba(239, 68, 68, 0.14);
+        --tf-danger-border: rgba(239, 68, 68, 0.35);
+        --tf-danger-text: #fca5a5;
+      }
+    }
+    body.tf-shell {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--tf-bg);
+      color: var(--tf-text);
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .tf-card {
+      width: 100%;
+      max-width: 28rem;
+      background: var(--tf-card);
+      border: 1px solid var(--tf-border);
+      border-radius: 0.75rem;
+      padding: 2rem;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+    }
+    .tf-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--tf-border);
+    }
+    .tf-brand-icon {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 0.5rem;
+      background: var(--tf-primary);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tf-brand-title {
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.25;
+      margin: 0;
+    }
+    .tf-brand-sub {
+      font-size: 0.75rem;
+      color: var(--tf-muted);
+      margin: 0.125rem 0 0;
+    }
+    .tf-content h1 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin: 0 0 0.5rem;
+      letter-spacing: -0.015em;
+    }
+    .tf-content p {
+      font-size: 0.875rem;
+      color: var(--tf-muted);
+      line-height: 1.5;
+      margin: 0 0 1rem;
+    }
+    .tf-content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1.25rem;
+    }
+    .tf-content th,
+    .tf-content td {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 0;
+    }
+    .tf-content th {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--tf-text);
+      margin-top: 0.875rem;
+      margin-bottom: 0.375rem;
+    }
+    .tf-content tr:first-child th {
+      margin-top: 0;
+    }
+    .tf-content input[type="text"],
+    .tf-content input[type="email"],
+    .tf-content input[type="password"],
+    .tf-content input[type="number"],
+    .tf-content select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.875rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--tf-border);
+      background: transparent;
+      color: var(--tf-text);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .tf-content input:focus,
+    .tf-content select:focus {
+      border-color: var(--tf-primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.18);
+    }
+    .tf-content ul.errorlist {
+      list-style: none;
+      margin: 0 0 0.75rem;
+      padding: 0.625rem 0.75rem;
+      border-radius: 0.5rem;
+      background: var(--tf-danger-bg);
+      border: 1px solid var(--tf-danger-border);
+      color: var(--tf-danger-text);
+      font-size: 0.8125rem;
+    }
+    .tf-content .helptext {
+      display: block;
+      margin-top: 0.35rem;
+      font-size: 0.75rem;
+      color: var(--tf-muted);
+    }
+    .tf-content .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.55rem 1rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      border-radius: 0.5rem;
+      border: 1px solid var(--tf-border);
+      background: transparent;
+      color: var(--tf-text);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+      margin-right: 0.5rem;
+    }
+    .tf-content .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .tf-content .btn-primary {
+      background: var(--tf-primary);
+      border-color: var(--tf-primary);
+      color: #ffffff;
+    }
+    .tf-content .btn-primary:hover {
+      background: var(--tf-primary-hover);
+      border-color: var(--tf-primary-hover);
+    }
+    .tf-content .btn-block {
+      width: 100%;
+      margin-right: 0;
+      margin-top: 0.5rem;
+    }
+    .tf-content img {
+      max-width: 13rem;
+      height: auto;
+      display: block;
+      margin: 1rem auto;
+      padding: 0.75rem;
+      background: #ffffff;
+      border-radius: 0.5rem;
+      border: 1px solid var(--tf-border);
+    }
+  </style>
+  {% block extra_media %}{% endblock %}
+</head>
+<body class="tf-shell antialiased">
+  <main class="tf-card">
+    <div class="tf-brand">
+      <span class="tf-brand-icon" aria-hidden="true">
+        <span class="material-symbols-outlined">shopping_bag</span>
+      </span>
+      <div>
+        <p class="tf-brand-title">EcomSite Admin</p>
+        <p class="tf-brand-sub">Two-Factor Protected Operations Portal</p>
+      </div>
+    </div>
+    <div class="tf-content">
+      {% block content_wrapper %}
+        {% block content %}{% endblock %}
+      {% endblock %}
+    </div>
+  </main>
+</body>
+</html>

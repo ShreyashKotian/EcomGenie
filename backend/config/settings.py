@@ -13,6 +13,7 @@ from pathlib import Path
 import dj_database_url
 from corsheaders.defaults import default_headers
 from django.core.exceptions import ImproperlyConfigured
+from django.urls import reverse_lazy
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -78,6 +79,8 @@ REFRESH_COOKIE_HTTPONLY = True
 REFRESH_COOKIE_SAMESITE = "Lax"
 
 INSTALLED_APPS = [
+    "unfold",
+    "unfold.contrib.filters",
     "config.apps.CustomAdminConfig",  # Replaces django.contrib.admin with EnforceOTPAdminSite
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -121,7 +124,7 @@ ROOT_URLCONF = "config.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -301,6 +304,161 @@ STORAGES = {
     },
     "staticfiles": {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
+
+UNFOLD = {
+    "SITE_TITLE": "EcomSite Operations",
+    "SITE_HEADER": "EcomSite Admin",
+    "SITE_SUBHEADER": "Storefront, Inventory & Payments",
+    "SITE_URL": FRONTEND_ORIGIN,
+    "SITE_SYMBOL": "shopping_bag",
+    "SHOW_HISTORY": True,
+    "SHOW_VIEW_ON_SITE": True,
+    "SHOW_BACK_BUTTON": True,
+    "ENVIRONMENT": "config.admin.environment_callback",
+    "DASHBOARD_CALLBACK": "config.admin.dashboard_callback",
+    "COMMAND": {
+        "search_models": True,
+        "show_history": True,
+    },
+    "COLORS": {
+        "base": {
+            "50": "oklch(98.5% .002 247.839)",
+            "100": "oklch(96.8% .007 247.896)",
+            "200": "oklch(92.9% .013 255.508)",
+            "300": "oklch(86.9% .022 252.894)",
+            "400": "oklch(70.4% .04 256.788)",
+            "500": "oklch(55.4% .046 257.417)",
+            "600": "oklch(44.6% .043 257.281)",
+            "700": "oklch(37.2% .044 257.287)",
+            "800": "oklch(27.9% .041 260.031)",
+            "900": "oklch(20.8% .042 265.755)",
+            "950": "oklch(12.9% .042 264.695)",
+        },
+        "primary": {
+            "50": "oklch(96.2% .018 272.314)",
+            "100": "oklch(93% .034 272.788)",
+            "200": "oklch(87% .065 274.039)",
+            "300": "oklch(78.5% .115 274.713)",
+            "400": "oklch(67.3% .182 276.935)",
+            "500": "oklch(58.5% .233 277.117)",
+            "600": "oklch(51.1% .262 276.966)",
+            "700": "oklch(45.7% .24 277.023)",
+            "800": "oklch(39.8% .195 277.366)",
+            "900": "oklch(35.9% .144 278.697)",
+            "950": "oklch(25.7% .09 281.288)",
+        },
+        "font": {
+            "subtle-light": "var(--color-base-500)",
+            "subtle-dark": "var(--color-base-400)",
+            "default-light": "var(--color-base-600)",
+            "default-dark": "var(--color-base-300)",
+            "important-light": "var(--color-base-900)",
+            "important-dark": "var(--color-base-100)",
+        },
+    },
+    "SIDEBAR": {
+        "show_search": True,
+        "show_all_applications": True,
+        "navigation": [
+            {
+                "title": "Overview",
+                "separator": False,
+                "collapsible": False,
+                "items": [
+                    {
+                        "title": "Dashboard",
+                        "icon": "dashboard",
+                        "link": reverse_lazy("admin:index"),
+                    },
+                ],
+            },
+            {
+                "title": "Catalog & Inventory",
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Products",
+                        "icon": "inventory_2",
+                        "link": reverse_lazy("admin:catalog_product_changelist"),
+                    },
+                    {
+                        "title": "Categories",
+                        "icon": "category",
+                        "link": reverse_lazy("admin:catalog_category_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": "Orders & Promotions",
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Orders",
+                        "icon": "shopping_cart",
+                        "link": reverse_lazy("admin:orders_order_changelist"),
+                        "badge": "config.admin.pending_orders_badge_callback",
+                    },
+                    {
+                        "title": "Coupons",
+                        "icon": "sell",
+                        "link": reverse_lazy("admin:orders_coupon_changelist"),
+                    },
+                    {
+                        "title": "Redemptions",
+                        "icon": "redeem",
+                        "link": reverse_lazy("admin:orders_couponredemption_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": "Payments & Webhooks",
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Payments",
+                        "icon": "payments",
+                        "link": reverse_lazy("admin:payments_payment_changelist"),
+                    },
+                    {
+                        "title": "Webhook Events",
+                        "icon": "webhook",
+                        "link": reverse_lazy("admin:payments_webhookevent_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": "Access & Security",
+                "separator": True,
+                "collapsible": True,
+                "items": [
+                    {
+                        "title": "Users",
+                        "icon": "group",
+                        "link": reverse_lazy("admin:accounts_user_changelist"),
+                    },
+                    {
+                        "title": "Groups",
+                        "icon": "shield_person",
+                        "link": reverse_lazy("admin:auth_group_changelist"),
+                    },
+                    {
+                        "title": "TOTP Devices",
+                        "icon": "phonelink_lock",
+                        "link": reverse_lazy("admin:otp_totp_totpdevice_changelist"),
+                    },
+                    {
+                        "title": "Login Lockouts",
+                        "icon": "security",
+                        "link": reverse_lazy("admin:axes_accessattempt_changelist"),
+                    },
+                ],
+            },
+        ],
     },
 }
 
