@@ -7,7 +7,7 @@
 
 ## Current Session State
 - **Current Phase:** Milestone 5 Complete (MVP Production-Ready — Optional Post-MVP Milestone 6 AI Assistant or Live Cloud Deployment Awaiting Explicit User Approval)
-- **Last Verified Git Checkpoint:** `f2825fe` (Milestone 5 verified: `manage.py check --deploy --fail-level WARNING` 0 issues, `collectstatic` 157 files / 453 post-processed, `pip-audit` 0 vulns, `npm audit --omit=dev` 0 vulns, 84/84 backend `pytest`, 16/16 frontend Vitest, `vite build` pass, production-bundle `browser` E2E `ORD-20261210-70CD2952` pass, full-repo `team-security` audit `PASS — 0 findings across 77 audited files`)
+- **Last Verified Git Checkpoint:** `597ebc1` (Expanded 38-product / 94-variant / 134-photo MIT multi-angle WebP catalog + interactive PDP gallery & variant image switching verified on `main` and live browser preview; builds on M5 checkpoint `f2825fe`)
 - **Active Worktrees:** None
 - **Retry Counter:** `0 / 3`
 - **Active Blockers:** None
