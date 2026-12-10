@@ -11,6 +11,8 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from .models import StoreSettings
+from .serializers import ContactInquiryCreateSerializer, SiteConfigSerializer
 from .throttling import EdgeScopedRateThrottle
 
 logger = logging.getLogger(__name__)
@@ -118,3 +120,35 @@ class CspReportView(APIView):
             logger.warning("CSP violation report received: %s", summary)
 
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class SiteConfigView(APIView):
+    """Returns singleton StoreSettings public DTO for storefront rendering."""
+
+    authentication_classes: list[type] = []
+    permission_classes = [AllowAny]
+
+    def get(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        serializer = SiteConfigSerializer(StoreSettings.get_solo())
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class ContactInquiryCreateView(APIView):
+    """Accepts public contact inquiries with honeypot check and 5/min IP throttling."""
+
+    authentication_classes: list[type] = []
+    permission_classes = [AllowAny]
+    throttle_classes = [EdgeScopedRateThrottle]
+    throttle_scope = "contact"
+
+    def post(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        serializer = ContactInquiryCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        inquiry = serializer.save()
+        return Response(
+            {
+                "id": str(inquiry.id),
+                "message": "Thank you for contacting us. Your inquiry has been received.",
+            },
+            status=status.HTTP_201_CREATED,
+        )
