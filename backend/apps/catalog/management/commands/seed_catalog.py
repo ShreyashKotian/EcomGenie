@@ -1,15 +1,42 @@
+from datetime import timedelta
 from decimal import Decimal
 
 from django.core.management.base import BaseCommand
 from django.db import transaction
+from django.utils import timezone
 
 from apps.catalog.models import Category, Product, ProductVariant
+from apps.orders.models import Coupon
 
 CATEGORIES_DATA = [
     {"slug": "apparel", "name": "Apparel", "parent_slug": None},
     {"slug": "t-shirts", "name": "T-Shirts", "parent_slug": "apparel"},
     {"slug": "footwear", "name": "Footwear", "parent_slug": None},
     {"slug": "accessories", "name": "Accessories", "parent_slug": None},
+]
+
+COUPONS_DATA = [
+    {
+        "code": "WELCOME10",
+        "discount_type": Coupon.DiscountType.PERCENT,
+        "discount_value": Decimal("10.00"),
+        "min_order_amount": Decimal("0.00"),
+        "single_use_per_user": True,
+    },
+    {
+        "code": "FLAT200",
+        "discount_type": Coupon.DiscountType.FIXED,
+        "discount_value": Decimal("200.00"),
+        "min_order_amount": Decimal("0.00"),
+        "single_use_per_user": False,
+    },
+    {
+        "code": "FREE100",
+        "discount_type": Coupon.DiscountType.PERCENT,
+        "discount_value": Decimal("100.00"),
+        "min_order_amount": Decimal("0.00"),
+        "single_use_per_user": False,
+    },
 ]
 
 PRODUCTS_DATA = [
@@ -140,9 +167,27 @@ class Command(BaseCommand):
                 )
                 variant_count += 1
 
+        now = timezone.now()
+        coupon_count = 0
+        for cdata in COUPONS_DATA:
+            Coupon.objects.update_or_create(
+                code=cdata["code"],
+                defaults={
+                    "discount_type": cdata["discount_type"],
+                    "discount_value": cdata["discount_value"],
+                    "min_order_amount": cdata["min_order_amount"],
+                    "single_use_per_user": cdata["single_use_per_user"],
+                    "valid_from": now - timedelta(days=1),
+                    "valid_until": now + timedelta(days=365),
+                    "is_active": True,
+                },
+            )
+            coupon_count += 1
+
         self.stdout.write(
             self.style.SUCCESS(
                 f"Seeded {len(categories_by_slug)} categories, "
-                f"{product_count} products, and {variant_count} variants."
+                f"{product_count} products, {variant_count} variants, "
+                f"and {coupon_count} coupons."
             )
         )
