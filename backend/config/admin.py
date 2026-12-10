@@ -102,9 +102,9 @@ def dashboard_callback(request, context: dict) -> dict:
             "href": products_url,
         },
         {
-            "label": "Low-Stock Variants (≤ 5)",
+            "label": "Low Stock",
             "value": f"{low_stock_count:,}",
-            "caption": f"{out_of_stock_count:,} out of stock",
+            "caption": f"≤ {LOW_STOCK_THRESHOLD} units · {out_of_stock_count:,} out of stock",
             "badge": "Restock" if low_stock_count > 0 else "Healthy",
             "href": f"{products_url}?is_active__exact=1",
         },

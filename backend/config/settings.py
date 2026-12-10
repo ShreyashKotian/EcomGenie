@@ -377,7 +377,7 @@ UNFOLD = {
             {
                 "title": "Catalog & Inventory",
                 "separator": True,
-                "collapsible": True,
+                "collapsible": False,
                 "items": [
                     {
                         "title": "Products",
@@ -394,7 +394,7 @@ UNFOLD = {
             {
                 "title": "Orders & Promotions",
                 "separator": True,
-                "collapsible": True,
+                "collapsible": False,
                 "items": [
                     {
                         "title": "Orders",
@@ -417,7 +417,7 @@ UNFOLD = {
             {
                 "title": "Payments & Webhooks",
                 "separator": True,
-                "collapsible": True,
+                "collapsible": False,
                 "items": [
                     {
                         "title": "Payments",
@@ -434,7 +434,7 @@ UNFOLD = {
             {
                 "title": "Access & Security",
                 "separator": True,
-                "collapsible": True,
+                "collapsible": False,
                 "items": [
                     {
                         "title": "Users",

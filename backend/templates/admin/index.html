@@ -14,7 +14,7 @@
             <div class="flex flex-col lg:flex-row gap-4">
                 {% for kpi in dashboard_kpis %}
                     {% component "unfold/components/card.html" with class="lg:w-1/4" label=kpi.badge href=kpi.href %}
-                        {% component "unfold/components/text.html" with class="text-subtle font-medium mb-1" %}
+                        {% component "unfold/components/text.html" with class="text-subtle font-medium mb-1 pr-16" %}
                             {{ kpi.label }}
                         {% endcomponent %}
                         {% component "unfold/components/title.html" %}
