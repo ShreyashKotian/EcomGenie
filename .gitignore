@@ -34,9 +34,11 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Multi-Agent Git Worktrees, Neon CLI Pin & OS / IDE
+# Multi-Agent Git Worktrees, Neon CLI Pin, Local Binaries & OS / IDE
 .worktrees/
 .neon
+*.zip
+razorpay.exe
 .DS_Store
 Thumbs.db
 *.swp
