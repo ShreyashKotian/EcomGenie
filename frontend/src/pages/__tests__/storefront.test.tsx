@@ -1,0 +1,345 @@
+import "../../lib/__tests__/setupStorage";
+import "@testing-library/jest-dom/vitest";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { AxiosError, type AxiosAdapter, type AxiosResponse } from "axios";
+import { MemoryRouter } from "react-router";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AppRoutes } from "../../App";
+import { api } from "../../lib/api";
+import { isImeComposingEnter } from "../../lib/ime";
+import { useAuthStore } from "../../stores/authStore";
+import { useGuestCartStore } from "../../stores/guestCartStore";
+import type {
+  CartDTO,
+  CategoryDTO,
+  PaginatedResponse,
+  ProductDetailDTO,
+  ProductListItemDTO,
+} from "../../types/api";
+
+const MOCK_CATEGORIES: CategoryDTO[] = [
+  {
+    id: "cat-1",
+    name: "Apparel",
+    slug: "apparel",
+    parent: null,
+  },
+];
+
+const MOCK_PRODUCTS: PaginatedResponse<ProductListItemDTO> = {
+  count: 1,
+  next: null,
+  previous: null,
+  results: [
+    {
+      id: "prod-1",
+      title: "Linen Kurta Shirt",
+      slug: "linen-kurta-shirt",
+      category: { name: "Apparel", slug: "apparel" },
+      base_price: "1999.00",
+      primary_image_url:
+        "https://res.cloudinary.com/demo/image/upload/v1/kurta.jpg",
+      in_stock: true,
+    },
+  ],
+};
+
+const MOCK_PRODUCT_DETAIL: ProductDetailDTO = {
+  id: "prod-1",
+  title: "Linen Kurta Shirt",
+  slug: "linen-kurta-shirt",
+  description:
+    "Breathable pure linen weave.<script>window.__xss=true</script>\n\nTailored regular fit.",
+  category: { id: "cat-1", name: "Apparel", slug: "apparel" },
+  base_price: "1999.00",
+  primary_image_url:
+    "https://res.cloudinary.com/demo/image/upload/v1/kurta.jpg",
+  variants: [
+    {
+      id: "var-m-white",
+      sku: "KURTA-WHT-M",
+      size: "M",
+      color: "White",
+      price: "1999.00",
+      stock: 6,
+    },
+    {
+      id: "var-l-navy",
+      sku: "KURTA-NVY-L",
+      size: "L",
+      color: "Navy",
+      price: "2199.00",
+      stock: 0,
+    },
+  ],
+};
+
+function makeOk<T>(
+  config: Parameters<AxiosAdapter>[0],
+  data: T,
+  status = 200
+): AxiosResponse<T> {
+  return {
+    data,
+    status,
+    statusText: "OK",
+    headers: {},
+    config,
+  };
+}
+
+function renderStorefront(initialEntry: string) {
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: { retry: false },
+    },
+  });
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter initialEntries={[initialEntry]}>
+        <AppRoutes />
+      </MemoryRouter>
+    </QueryClientProvider>
+  );
+}
+
+describe("Storefront pages, CWV attributes, IME guard, and guest cart merge", () => {
+  const originalAdapter = api.defaults.adapter;
+
+  beforeEach(() => {
+    localStorage.clear();
+    useAuthStore.setState({
+      accessToken: null,
+      user: null,
+      isBootstrapped: false,
+    });
+    useGuestCartStore.getState().clearCart();
+  });
+
+  afterEach(() => {
+    api.defaults.adapter = originalAdapter;
+    vi.restoreAllMocks();
+  });
+
+  it("renders HomePage hero LCP <picture> with fetchpriority=high and no lazy loading, plus featured catalog", async () => {
+    api.defaults.adapter = async (config) => {
+      if (config.url === "/api/categories/") {
+        return makeOk(config, MOCK_CATEGORIES);
+      }
+      if (config.url === "/api/products/") {
+        return makeOk(config, MOCK_PRODUCTS);
+      }
+      throw new AxiosError("Not found", "404", config);
+    };
+
+    renderStorefront("/");
+
+    const heroImg = screen.getByAltText(
+      /EcomSite seasonal collection showcase/i
+    );
+    expect(heroImg.closest("picture")).not.toBeNull();
+    expect(heroImg).toHaveAttribute("fetchpriority", "high");
+    expect(heroImg).not.toHaveAttribute("loading", "lazy");
+    expect(heroImg).toHaveAttribute("width", "1200");
+    expect(heroImg).toHaveAttribute("height", "640");
+
+    expect(await screen.findByText("Linen Kurta Shirt")).toBeInTheDocument();
+    const cardImg = screen.getByAltText("Linen Kurta Shirt");
+    expect(cardImg).toHaveAttribute("loading", "lazy");
+  });
+
+  it("enforces IME-safe Enter guard (<50ms compositionend check) and syncs CatalogPage search params", async () => {
+    const seenSearchParams: Array<Record<string, unknown>> = [];
+
+    api.defaults.adapter = async (config) => {
+      if (config.url === "/api/categories/") {
+        return makeOk(config, MOCK_CATEGORIES);
+      }
+      if (config.url === "/api/products/") {
+        seenSearchParams.push({ ...(config.params ?? {}) });
+        return makeOk(config, MOCK_PRODUCTS);
+      }
+      throw new AxiosError("Not found", "404", config);
+    };
+
+    // Direct unit check on <50ms compositionend window and keyCode 229
+    const fakeComposingEvt = {
+      key: "Enter",
+      keyCode: 229,
+      nativeEvent: { isComposing: false, keyCode: 229 },
+    } as unknown as React.KeyboardEvent<HTMLInputElement>;
+    expect(isImeComposingEnter(fakeComposingEvt, 0, 1000)).toBe(true);
+
+    const postCompositionEvt = {
+      key: "Enter",
+      keyCode: 13,
+      nativeEvent: { isComposing: false, keyCode: 13 },
+    } as unknown as React.KeyboardEvent<HTMLInputElement>;
+    expect(isImeComposingEnter(postCompositionEvt, 1000, 1030)).toBe(true);
+    expect(isImeComposingEnter(postCompositionEvt, 1000, 1060)).toBe(false);
+
+    renderStorefront("/shop");
+    await screen.findByText("Linen Kurta Shirt");
+
+    const searchInput = screen.getByLabelText(/Search catalog/i);
+    fireEvent.change(searchInput, { target: { value: "kurta" } });
+
+    // Composing Enter must NOT trigger search query update
+    fireEvent.keyDown(searchInput, {
+      key: "Enter",
+      isComposing: true,
+      keyCode: 229,
+    });
+    expect(
+      seenSearchParams.some((params) => params.search === "kurta")
+    ).toBe(false);
+
+    // Non-composing Enter updates URL search param and refetches
+    fireEvent.keyDown(searchInput, {
+      key: "Enter",
+      isComposing: false,
+      keyCode: 13,
+    });
+
+    await waitFor(() => {
+      expect(
+        seenSearchParams.some((params) => params.search === "kurta")
+      ).toBe(true);
+    });
+  });
+
+  it("sanitizes PDP description, handles variant stock state, adds to guest cart, and merges on login", async () => {
+    const user = userEvent.setup();
+    let mergePayloadReceived: unknown = null;
+
+    const mergedServerCart: CartDTO = {
+      id: "cart-1",
+      updated_at: "2026-12-10T08:00:00Z",
+      subtotal_amount: "1999.00",
+      items: [
+        {
+          id: "item-1",
+          variant_id: "var-m-white",
+          product_title: "Linen Kurta Shirt",
+          product_slug: "linen-kurta-shirt",
+          primary_image_url: MOCK_PRODUCT_DETAIL.primary_image_url,
+          sku: "KURTA-WHT-M",
+          size: "M",
+          color: "White",
+          unit_price: "1999.00",
+          available_stock: 6,
+          quantity: 1,
+          line_total: "1999.00",
+        },
+      ],
+    };
+
+    api.defaults.adapter = async (config) => {
+      if (config.url === "/api/products/linen-kurta-shirt/") {
+        return makeOk(config, MOCK_PRODUCT_DETAIL);
+      }
+      if (config.url === "/api/auth/login/") {
+        return makeOk(config, {
+          access: "login-memory-jwt",
+          user: {
+            id: "u-1",
+            email: "arjun@example.com",
+            username: "arjun",
+            phone: "",
+            is_staff: false,
+          },
+        });
+      }
+      if (config.url === "/api/cart/merge/") {
+        mergePayloadReceived =
+          typeof config.data === "string"
+            ? JSON.parse(config.data)
+            : config.data;
+        return makeOk(config, mergedServerCart);
+      }
+      if (config.url === "/api/cart/") {
+        return makeOk(config, mergedServerCart);
+      }
+      if (config.url === "/api/coupons/validate/") {
+        return makeOk(config, {
+          code: "SAVE10",
+          discount_type: "PERCENT",
+          discount_value: "10.00",
+          discount_amount: "199.90",
+          total_after_discount: "1799.10",
+        });
+      }
+      if (config.url === "/api/categories/") {
+        return makeOk(config, MOCK_CATEGORIES);
+      }
+      if (config.url === "/api/products/") {
+        return makeOk(config, MOCK_PRODUCTS);
+      }
+      throw new AxiosError("Not found", "404", config);
+    };
+
+    renderStorefront("/product/linen-kurta-shirt");
+
+    expect(
+      await screen.findByRole("heading", { name: "Linen Kurta Shirt" })
+    ).toBeInTheDocument();
+
+    // Script tag stripped cleanly via DOMPurify plain-text sanitizer
+    expect(
+      screen.getByText("Breathable pure linen weave.")
+    ).toBeInTheDocument();
+    expect(document.querySelector("script")).toBeNull();
+
+    // Out-of-stock variant disables Add to Cart
+    await user.click(screen.getByRole("button", { name: "L" }));
+    expect(
+      screen.getByRole("button", { name: /Out of Stock/i })
+    ).toBeDisabled();
+
+    // Switch back to in-stock size M and add to guest cart
+    await user.click(screen.getByRole("button", { name: "M" }));
+    await user.click(screen.getByRole("button", { name: /Add to Cart/i }));
+    expect(useGuestCartStore.getState().items).toHaveLength(1);
+    expect(screen.getByTestId("cart-count-badge")).toHaveTextContent("1");
+
+    // Navigate to Cart, verify guest item & Sign In -> automatic POST /api/cart/merge/
+    await user.click(screen.getByRole("link", { name: /View Cart/i }));
+    expect(
+      await screen.findByRole("heading", { name: /Shopping Cart/i })
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("link", { name: /^sign in$/ }));
+    const emailField = await screen.findByLabelText(/Email Address/i);
+    expect(emailField).toHaveAttribute("autocomplete", "email");
+    expect(emailField).toHaveAttribute("spellcheck", "false");
+
+    const passwordField = screen.getByLabelText(/Password/i);
+    expect(passwordField).toHaveAttribute("autocomplete", "current-password");
+
+    await user.type(emailField, "arjun@example.com");
+    await user.type(passwordField, "StrongPass#2026");
+    await user.click(screen.getByRole("button", { name: /^Sign In$/i }));
+
+    await waitFor(() => {
+      expect(mergePayloadReceived).toEqual({
+        items: [{ variant_id: "var-m-white", quantity: 1 }],
+      });
+    });
+
+    // Guest cart cleared after merge & authenticated token remains memory-only
+    expect(useGuestCartStore.getState().items).toHaveLength(0);
+    expect(useAuthStore.getState().accessToken).toBe("login-memory-jwt");
+
+    // Redirected back to /cart (?next=%2Fcart) where coupon preview now works
+    const couponInput = await screen.findByLabelText(/Coupon Code Preview/i);
+    await user.type(couponInput, "save10");
+    await user.click(screen.getByRole("button", { name: /Preview/i }));
+
+    expect(
+      await screen.findByText(/Discount Preview \(SAVE10\)/i)
+    ).toBeInTheDocument();
+    expect(screen.getByText(/1,799\.10/)).toBeInTheDocument();
+  });
+});
