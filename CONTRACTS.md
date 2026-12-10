@@ -101,7 +101,7 @@ All `4xx`/`5xx` API responses return a normalized JSON object:
 |---|---|---|---|
 | `GET /api/categories/` | `AllowAny` | — (only `is_active=True`) | `200` `Array<{ "id": uuid, "name": str, "slug": str, "parent": uuid \| null }>` |
 | `GET /api/products/` | `AllowAny` | `?category=<slug>&min_price=<num>&max_price=<num>&search=<str>&ordering=<base_price\|-base_price\|-created_at>&page=<int>` | `200` Paginated `ProductListItemDTO`: `{ "id": uuid, "title": str, "slug": str, "category": { "name": str, "slug": str }, "base_price": "49.99", "primary_image_url": str, "in_stock": bool }` |
-| `GET /api/products/<slug>/` | `AllowAny` | — (only `is_active=True` product + active variants) | `200` `ProductDetailDTO`: `{ "id": uuid, "title": str, "slug": str, "description": str, "category": { "id": uuid, "name": str, "slug": str }, "base_price": "49.99", "primary_image_url": str, "variants": Array<{ "id": uuid, "sku": str, "size": str, "color": str, "price": "49.99", "stock": int }> }` |
+| `GET /api/products/<slug>/` | `AllowAny` | — (only `is_active=True` product + active variants) | `200` `ProductDetailDTO`: `{ "id": uuid, "title": str, "slug": str, "description": str, "category": { "id": uuid, "name": str, "slug": str }, "base_price": "49.99", "primary_image_url": str, "gallery_images": Array<str>, "variants": Array<{ "id": uuid, "sku": str, "size": str, "color": str, "price": "49.99", "stock": int, "image_url": str }> }` |
 
 ### 5.3 Cart & Coupon Preview Endpoints (`/api/cart/*` & `/api/coupons/*`)
 

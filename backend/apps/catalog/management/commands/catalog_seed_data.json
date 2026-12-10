@@ -1,0 +1,1383 @@
+{
+  "categories": [
+    {
+      "slug": "apparel",
+      "name": "Apparel",
+      "parent_slug": null
+    },
+    {
+      "slug": "t-shirts",
+      "name": "T-Shirts & Tops",
+      "parent_slug": "apparel"
+    },
+    {
+      "slug": "dresses",
+      "name": "Dresses",
+      "parent_slug": "apparel"
+    },
+    {
+      "slug": "footwear",
+      "name": "Footwear",
+      "parent_slug": null
+    },
+    {
+      "slug": "accessories",
+      "name": "Accessories & Eyewear",
+      "parent_slug": null
+    },
+    {
+      "slug": "bags-watches",
+      "name": "Bags & Watches",
+      "parent_slug": null
+    },
+    {
+      "slug": "home-living",
+      "name": "Home & Sports",
+      "parent_slug": null
+    }
+  ],
+  "products": [
+    {
+      "slug": "supima-crewneck-tee",
+      "title": "Supima Short-Sleeve Shirt",
+      "category_slug": "t-shirts",
+      "description": "Breathable combed cotton short-sleeve button shirt tailored for humid Indian summers.",
+      "base_price": "1299.00",
+      "primary_image_url": "/products/supima-crewneck-tee-1.webp",
+      "gallery_images": [
+        "/products/supima-crewneck-tee-1.webp",
+        "/products/supima-crewneck-tee-2.webp",
+        "/products/supima-crewneck-tee-3.webp",
+        "/products/supima-crewneck-tee-4.webp"
+      ],
+      "variants": [
+        {
+          "sku": "SUP-TEE-BLK-S",
+          "size": "S",
+          "color": "Obsidian Black",
+          "price": "1299.00",
+          "stock": 18,
+          "image_url": "/products/supima-crewneck-tee-1.webp"
+        },
+        {
+          "sku": "SUP-TEE-BLK-M",
+          "size": "M",
+          "color": "Obsidian Black",
+          "price": "1299.00",
+          "stock": 25,
+          "image_url": "/products/supima-crewneck-tee-2.webp"
+        },
+        {
+          "sku": "SUP-TEE-IVR-L",
+          "size": "L",
+          "color": "Ivory",
+          "price": "1299.00",
+          "stock": 14,
+          "image_url": "/products/supima-crewneck-tee-3.webp"
+        }
+      ]
+    },
+    {
+      "slug": "linen-resort-shirt",
+      "title": "Linen Plaid Resort Shirt",
+      "category_slug": "apparel",
+      "description": "Relaxed-fit woven flax-blend plaid resort shirt with breathable chest pocket construction.",
+      "base_price": "2499.00",
+      "primary_image_url": "/products/linen-resort-shirt-1.webp",
+      "gallery_images": [
+        "/products/linen-resort-shirt-1.webp",
+        "/products/linen-resort-shirt-2.webp",
+        "/products/linen-resort-shirt-3.webp",
+        "/products/linen-resort-shirt-4.webp"
+      ],
+      "variants": [
+        {
+          "sku": "LIN-SHT-SAG-M",
+          "size": "M",
+          "color": "Sage Plaid",
+          "price": "2499.00",
+          "stock": 12,
+          "image_url": "/products/linen-resort-shirt-1.webp"
+        },
+        {
+          "sku": "LIN-SHT-SAG-L",
+          "size": "L",
+          "color": "Sage Plaid",
+          "price": "2499.00",
+          "stock": 9,
+          "image_url": "/products/linen-resort-shirt-2.webp"
+        },
+        {
+          "sku": "LIN-SHT-SND-M",
+          "size": "M",
+          "color": "Sandstone",
+          "price": "2599.00",
+          "stock": 11,
+          "image_url": "/products/linen-resort-shirt-3.webp"
+        }
+      ]
+    },
+    {
+      "slug": "heavyweight-oversized-tee",
+      "title": "Heavyweight Check Overshirt",
+      "category_slug": "t-shirts",
+      "description": "260 GSM brushed cotton blue-and-charcoal check overshirt with structured collar.",
+      "base_price": "1599.00",
+      "primary_image_url": "/products/heavyweight-oversized-tee-1.webp",
+      "gallery_images": [
+        "/products/heavyweight-oversized-tee-1.webp",
+        "/products/heavyweight-oversized-tee-2.webp",
+        "/products/heavyweight-oversized-tee-3.webp",
+        "/products/heavyweight-oversized-tee-4.webp"
+      ],
+      "variants": [
+        {
+          "sku": "HVY-TEE-CHR-M",
+          "size": "M",
+          "color": "Cobalt Check",
+          "price": "1599.00",
+          "stock": 20,
+          "image_url": "/products/heavyweight-oversized-tee-1.webp"
+        },
+        {
+          "sku": "HVY-TEE-CHR-XL",
+          "size": "XL",
+          "color": "Charcoal Check",
+          "price": "1599.00",
+          "stock": 7,
+          "image_url": "/products/heavyweight-oversized-tee-2.webp"
+        }
+      ]
+    },
+    {
+      "slug": "suede-court-sneaker",
+      "title": "Suede Court Sneaker",
+      "category_slug": "footwear",
+      "description": "Minimalist low-top athletic court sneaker with cushioned EVA midsole and high-grip cupsole.",
+      "base_price": "4499.00",
+      "primary_image_url": "/products/suede-court-sneaker-1.webp",
+      "gallery_images": [
+        "/products/suede-court-sneaker-1.webp",
+        "/products/suede-court-sneaker-2.webp",
+        "/products/suede-court-sneaker-3.webp",
+        "/products/suede-court-sneaker-4.webp"
+      ],
+      "variants": [
+        {
+          "sku": "CRT-SNK-WHT-UK8",
+          "size": "UK 8",
+          "color": "Chalk & Crimson",
+          "price": "4499.00",
+          "stock": 10,
+          "image_url": "/products/suede-court-sneaker-1.webp"
+        },
+        {
+          "sku": "CRT-SNK-WHT-UK9",
+          "size": "UK 9",
+          "color": "Chalk & Crimson",
+          "price": "4499.00",
+          "stock": 12,
+          "image_url": "/products/suede-court-sneaker-2.webp"
+        },
+        {
+          "sku": "CRT-SNK-OLV-UK10",
+          "size": "UK 10",
+          "color": "Crimson Accent",
+          "price": "4699.00",
+          "stock": 6,
+          "image_url": "/products/suede-court-sneaker-3.webp"
+        }
+      ]
+    },
+    {
+      "slug": "canvas-everyday-slip-on",
+      "title": "Everyday Comfort Slip-On",
+      "category_slug": "footwear",
+      "description": "Lightweight cushioned everyday slip-on sandal with contoured footbed and durable outsole.",
+      "base_price": "2199.00",
+      "primary_image_url": "/products/canvas-everyday-slip-on-1.webp",
+      "gallery_images": [
+        "/products/canvas-everyday-slip-on-1.webp",
+        "/products/canvas-everyday-slip-on-2.webp",
+        "/products/canvas-everyday-slip-on-3.webp",
+        "/products/canvas-everyday-slip-on-4.webp"
+      ],
+      "variants": [
+        {
+          "sku": "CNV-SLP-IND-UK8",
+          "size": "UK 8",
+          "color": "Espresso Black",
+          "price": "2199.00",
+          "stock": 16,
+          "image_url": "/products/canvas-everyday-slip-on-1.webp"
+        },
+        {
+          "sku": "CNV-SLP-IND-UK9",
+          "size": "UK 9",
+          "color": "Walnut Brown",
+          "price": "2199.00",
+          "stock": 15,
+          "image_url": "/products/canvas-everyday-slip-on-2.webp"
+        }
+      ]
+    },
+    {
+      "slug": "full-grain-leather-tote",
+      "title": "Full-Grain Structured Tote",
+      "category_slug": "bags-watches",
+      "description": "Structured carryall tote with reinforced top handles, zip compartment, and gold-tone hardware.",
+      "base_price": "3899.00",
+      "primary_image_url": "/products/full-grain-leather-tote-1.webp",
+      "gallery_images": [
+        "/products/full-grain-leather-tote-1.webp",
+        "/products/full-grain-leather-tote-2.webp",
+        "/products/full-grain-leather-tote-3.webp"
+      ],
+      "variants": [
+        {
+          "sku": "LTH-TOT-TAN-OS",
+          "size": "One Size",
+          "color": "Noir Black",
+          "price": "3899.00",
+          "stock": 8,
+          "image_url": "/products/full-grain-leather-tote-1.webp"
+        },
+        {
+          "sku": "LTH-TOT-ESP-OS",
+          "size": "One Size",
+          "color": "Espresso",
+          "price": "3899.00",
+          "stock": 5,
+          "image_url": "/products/full-grain-leather-tote-2.webp"
+        }
+      ]
+    },
+    {
+      "slug": "urban-olive-check-shirt",
+      "title": "Urban Olive Check Shirt",
+      "category_slug": "apparel",
+      "description": "The Men Check Shirt is a classic and versatile shirt featuring a stylish check pattern. Suitable for various occasions, it adds a smart and polished touch to your wardrobe.",
+      "base_price": "1899.00",
+      "primary_image_url": "/products/urban-olive-check-shirt-1.webp",
+      "gallery_images": [
+        "/products/urban-olive-check-shirt-1.webp",
+        "/products/urban-olive-check-shirt-2.webp",
+        "/products/urban-olive-check-shirt-3.webp",
+        "/products/urban-olive-check-shirt-4.webp"
+      ],
+      "variants": [
+        {
+          "sku": "MIT-01-URBANO-1",
+          "size": "S",
+          "color": "Olive Check",
+          "price": "1899.00",
+          "stock": 13,
+          "image_url": "/products/urban-olive-check-shirt-1.webp"
+        },
+        {
+          "sku": "MIT-01-URBANO-2",
+          "size": "M",
+          "color": "Olive Check",
+          "price": "1899.00",
+          "stock": 18,
+          "image_url": "/products/urban-olive-check-shirt-2.webp"
+        },
+        {
+          "sku": "MIT-01-URBANO-3",
+          "size": "L",
+          "color": "Forest Plaid",
+          "price": "1999.00",
+          "stock": 23,
+          "image_url": "/products/urban-olive-check-shirt-3.webp"
+        }
+      ]
+    },
+    {
+      "slug": "azure-pleated-midi-top",
+      "title": "Azure Pleated Midi Frock",
+      "category_slug": "t-shirts",
+      "description": "The Blue Frock is a charming and stylish dress for various occasions. With a vibrant blue color and a comfortable design, it adds a touch of elegance to your wardrobe.",
+      "base_price": "1699.00",
+      "primary_image_url": "/products/azure-pleated-midi-top-1.webp",
+      "gallery_images": [
+        "/products/azure-pleated-midi-top-1.webp",
+        "/products/azure-pleated-midi-top-2.webp",
+        "/products/azure-pleated-midi-top-3.webp",
+        "/products/azure-pleated-midi-top-4.webp"
+      ],
+      "variants": [
+        {
+          "sku": "MIT-02-AZUREP-1",
+          "size": "S",
+          "color": "Azure Blue",
+          "price": "1699.00",
+          "stock": 16,
+          "image_url": "/products/azure-pleated-midi-top-1.webp"
+        },
+        {
+          "sku": "MIT-02-AZUREP-2",
+          "size": "M",
+          "color": "Azure Blue",
+          "price": "1699.00",
+          "stock": 21,
+          "image_url": "/products/azure-pleated-midi-top-2.webp"
+        },
+        {
+          "sku": "MIT-02-AZUREP-3",
+          "size": "L",
+          "color": "Sky Blue",
+          "price": "1799.00",
+          "stock": 26,
+          "image_url": "/products/azure-pleated-midi-top-3.webp"
+        }
+      ]
+    },
+    {
+      "slug": "sunlit-cotton-summer-dress",
+      "title": "Sunlit Cotton Summer Dress",
+      "category_slug": "dresses",
+      "description": "The Girl Summer Dress is a cute and breezy dress designed for warm weather. With playful patterns and lightweight fabric, it's perfect for keeping cool and stylish during the summer.",
+      "base_price": "2199.00",
+      "primary_image_url": "/products/sunlit-cotton-summer-dress-1.webp",
+      "gallery_images": [
+        "/products/sunlit-cotton-summer-dress-1.webp",
+        "/products/sunlit-cotton-summer-dress-2.webp",
+        "/products/sunlit-cotton-summer-dress-3.webp",
+        "/products/sunlit-cotton-summer-dress-4.webp"
+      ],
+      "variants": [
+        {
+          "sku": "MIT-03-SUNLIT-1",
+          "size": "S",
+          "color": "Sunlit Floral",
+          "price": "2199.00",
+          "stock": 19,
+          "image_url": "/products/sunlit-cotton-summer-dress-1.webp"
+        },
+        {
+          "sku": "MIT-03-SUNLIT-2",
+          "size": "M",
+          "color": "Sunlit Floral",
+          "price": "2199.00",
+          "stock": 24,
+          "image_url": "/products/sunlit-cotton-summer-dress-2.webp"
+        },
+        {
+          "sku": "MIT-03-SUNLIT-3",
+          "size": "L",
+          "color": "Ivory Floral",
+          "price": "2299.00",
+          "stock": 11,
+          "image_url": "/products/sunlit-cotton-summer-dress-3.webp"
+        }
+      ]
+    },
+    {
+      "slug": "heather-slate-knit-dress",
+      "title": "Heather Slate Knit Dress",
+      "category_slug": "dresses",
+      "description": "The Gray Dress is a versatile and chic option for various occasions. With a neutral gray color, it can be dressed up or down, making it a wardrobe staple for any fashion-forward individual.",
+      "base_price": "2399.00",
+      "primary_image_url": "/products/heather-slate-knit-dress-1.webp",
+      "gallery_images": [
+        "/products/heather-slate-knit-dress-1.webp",
+        "/products/heather-slate-knit-dress-2.webp",
+        "/products/heather-slate-knit-dress-3.webp",
+        "/products/heather-slate-knit-dress-4.webp"
+      ],
+      "variants": [
+        {
+          "sku": "MIT-04-HEATHE-1",
+          "size": "S",
+          "color": "Slate Grey",
+          "price": "2399.00",
+          "stock": 22,
+          "image_url": "/products/heather-slate-knit-dress-1.webp"
+        },
+        {
+          "sku": "MIT-04-HEATHE-2",
+          "size": "M",
+          "color": "Slate Grey",
+          "price": "2399.00",
+          "stock": 27,
+          "image_url": "/products/heather-slate-knit-dress-2.webp"
+        },
+        {
+          "sku": "MIT-04-HEATHE-3",
+          "size": "L",
+          "color": "Charcoal",
+          "price": "2499.00",
+          "stock": 14,
+          "image_url": "/products/heather-slate-knit-dress-3.webp"
+        }
+      ]
+    },
+    {
+      "slug": "breezy-daywear-tunic",
+      "title": "Breezy Daywear Tunic",
+      "category_slug": "t-shirts",
+      "description": "The Short Frock is a playful and trendy dress with a shorter length. Ideal for casual outings or special occasions, it combines style and comfort for a fashionable look.",
+      "base_price": "1499.00",
+      "primary_image_url": "/products/breezy-daywear-tunic-1.webp",
+      "gallery_images": [
+        "/products/breezy-daywear-tunic-1.webp",
+        "/products/breezy-daywear-tunic-2.webp",
+        "/products/breezy-daywear-tunic-3.webp",
+        "/products/breezy-daywear-tunic-4.webp"
+      ],
+      "variants": [
+        {
+          "sku": "MIT-05-BREEZY-1",
+          "size": "XS",
+          "color": "Coral",
+          "price": "1499.00",
+          "stock": 25,
+          "image_url": "/products/breezy-daywear-tunic-1.webp"
+        },
+        {
+          "sku": "MIT-05-BREEZY-2",
+          "size": "S",
+          "color": "Coral",
+          "price": "1499.00",
+          "stock": 12,
+          "image_url": "/products/breezy-daywear-tunic-2.webp"
+        },
+        {
+          "sku": "MIT-05-BREEZY-3",
+          "size": "M",
+          "color": "Blush",
+          "price": "1599.00",
+          "stock": 17,
+          "image_url": "/products/breezy-daywear-tunic-3.webp"
+        }
+      ]
+    },
+    {
+      "slug": "highland-tartan-flannel-dress",
+      "title": "Highland Tartan Flannel Dress",
+      "category_slug": "dresses",
+      "description": "The Tartan Dress features a classic tartan pattern, bringing a timeless and sophisticated touch to your wardrobe. Perfect for fall and winter, it adds a hint of traditional charm.",
+      "base_price": "2699.00",
+      "primary_image_url": "/products/highland-tartan-flannel-dress-1.webp",
+      "gallery_images": [
+        "/products/highland-tartan-flannel-dress-1.webp",
+        "/products/highland-tartan-flannel-dress-2.webp",
+        "/products/highland-tartan-flannel-dress-3.webp",
+        "/products/highland-tartan-flannel-dress-4.webp"
+      ],
+      "variants": [
+        {
+          "sku": "MIT-06-HIGHLA-1",
+          "size": "S",
+          "color": "Heritage Tartan",
+          "price": "2699.00",
+          "stock": 10,
+          "image_url": "/products/highland-tartan-flannel-dress-1.webp"
+        },
+        {
+          "sku": "MIT-06-HIGHLA-2",
+          "size": "M",
+          "color": "Heritage Tartan",
+          "price": "2699.00",
+          "stock": 15,
+          "image_url": "/products/highland-tartan-flannel-dress-2.webp"
+        },
+        {
+          "sku": "MIT-06-HIGHLA-3",
+          "size": "L",
+          "color": "Crimson Tartan",
+          "price": "2799.00",
+          "stock": 20,
+          "image_url": "/products/highland-tartan-flannel-dress-3.webp"
+        }
+      ]
+    },
+    {
+      "slug": "midnight-evening-maxi-gown",
+      "title": "Midnight Evening Maxi Gown",
+      "category_slug": "dresses",
+      "description": "The Black Women's Gown is an elegant and timeless evening gown. With a sleek black design, it's perfect for formal events and special occasions, exuding sophistication and style.",
+      "base_price": "4999.00",
+      "primary_image_url": "/products/midnight-evening-maxi-gown-1.webp",
+      "gallery_images": [
+        "/products/midnight-evening-maxi-gown-1.webp",
+        "/products/midnight-evening-maxi-gown-2.webp",
+        "/products/midnight-evening-maxi-gown-3.webp",
+        "/products/midnight-evening-maxi-gown-4.webp"
+      ],
+      "variants": [
+        {
+          "sku": "MIT-07-MIDNIG-1",
+          "size": "S",
+          "color": "Midnight Black",
+          "price": "4999.00",
+          "stock": 13,
+          "image_url": "/products/midnight-evening-maxi-gown-1.webp"
+        },
+        {
+          "sku": "MIT-07-MIDNIG-2",
+          "size": "M",
+          "color": "Midnight Black",
+          "price": "4999.00",
+          "stock": 18,
+          "image_url": "/products/midnight-evening-maxi-gown-2.webp"
+        },
+        {
+          "sku": "MIT-07-MIDNIG-3",
+          "size": "L",
+          "color": "Onyx",
+          "price": "5099.00",
+          "stock": 23,
+          "image_url": "/products/midnight-evening-maxi-gown-3.webp"
+        }
+      ]
+    },
+    {
+      "slug": "structured-belted-skirt-set",
+      "title": "Structured Belted Skirt Set",
+      "category_slug": "dresses",
+      "description": "The Corset Leather With Skirt is a bold and edgy ensemble that combines a stylish corset with a matching skirt. Ideal for fashion-forward individuals, it makes a statement at any event.",
+      "base_price": "3799.00",
+      "primary_image_url": "/products/structured-belted-skirt-set-1.webp",
+      "gallery_images": [
+        "/products/structured-belted-skirt-set-1.webp",
+        "/products/structured-belted-skirt-set-2.webp",
+        "/products/structured-belted-skirt-set-3.webp",
+        "/products/structured-belted-skirt-set-4.webp"
+      ],
+      "variants": [
+        {
+          "sku": "MIT-08-STRUCT-1",
+          "size": "S",
+          "color": "Espresso",
+          "price": "3799.00",
+          "stock": 16,
+          "image_url": "/products/structured-belted-skirt-set-1.webp"
+        },
+        {
+          "sku": "MIT-08-STRUCT-2",
+          "size": "M",
+          "color": "Espresso",
+          "price": "3799.00",
+          "stock": 21,
+          "image_url": "/products/structured-belted-skirt-set-2.webp"
+        },
+        {
+          "sku": "MIT-08-STRUCT-3",
+          "size": "L",
+          "color": "Saddle",
+          "price": "3899.00",
+          "stock": 26,
+          "image_url": "/products/structured-belted-skirt-set-3.webp"
+        }
+      ]
+    },
+    {
+      "slug": "monochrome-tailored-skirt-duo",
+      "title": "Monochrome Tailored Skirt Duo",
+      "category_slug": "dresses",
+      "description": "The Corset With Black Skirt is a chic and versatile outfit that pairs a fashionable corset with a classic black skirt. It offers a trendy and coordinated look for various occasions.",
+      "base_price": "3499.00",
+      "primary_image_url": "/products/monochrome-tailored-skirt-duo-1.webp",
+      "gallery_images": [
+        "/products/monochrome-tailored-skirt-duo-1.webp",
+        "/products/monochrome-tailored-skirt-duo-2.webp",
+        "/products/monochrome-tailored-skirt-duo-3.webp",
+        "/products/monochrome-tailored-skirt-duo-4.webp"
+      ],
+      "variants": [
+        {
+          "sku": "MIT-09-MONOCH-1",
+          "size": "S",
+          "color": "Onyx",
+          "price": "3499.00",
+          "stock": 19,
+          "image_url": "/products/monochrome-tailored-skirt-duo-1.webp"
+        },
+        {
+          "sku": "MIT-09-MONOCH-2",
+          "size": "M",
+          "color": "Onyx",
+          "price": "3499.00",
+          "stock": 24,
+          "image_url": "/products/monochrome-tailored-skirt-duo-2.webp"
+        },
+        {
+          "sku": "MIT-09-MONOCH-3",
+          "size": "L",
+          "color": "Graphite",
+          "price": "3599.00",
+          "stock": 11,
+          "image_url": "/products/monochrome-tailored-skirt-duo-3.webp"
+        }
+      ]
+    },
+    {
+      "slug": "emerald-pea-silhouette-dress",
+      "title": "Emerald Silhouette Midi Dress",
+      "category_slug": "dresses",
+      "description": "The Dress Pea is a stylish and comfortable dress with a pea pattern. Perfect for casual outings, it adds a playful and fun element to your wardrobe, making it a great choice for day-to-day wear.",
+      "base_price": "2899.00",
+      "primary_image_url": "/products/emerald-pea-silhouette-dress-1.webp",
+      "gallery_images": [
+        "/products/emerald-pea-silhouette-dress-1.webp",
+        "/products/emerald-pea-silhouette-dress-2.webp",
+        "/products/emerald-pea-silhouette-dress-3.webp",
+        "/products/emerald-pea-silhouette-dress-4.webp"
+      ],
+      "variants": [
+        {
+          "sku": "MIT-10-EMERAL-1",
+          "size": "S",
+          "color": "Emerald",
+          "price": "2899.00",
+          "stock": 22,
+          "image_url": "/products/emerald-pea-silhouette-dress-1.webp"
+        },
+        {
+          "sku": "MIT-10-EMERAL-2",
+          "size": "M",
+          "color": "Emerald",
+          "price": "2899.00",
+          "stock": 27,
+          "image_url": "/products/emerald-pea-silhouette-dress-2.webp"
+        },
+        {
+          "sku": "MIT-10-EMERAL-3",
+          "size": "L",
+          "color": "Jade",
+          "price": "2999.00",
+          "stock": 14,
+          "image_url": "/products/emerald-pea-silhouette-dress-3.webp"
+        }
+      ]
+    },
+    {
+      "slug": "crimson-runner-trainers",
+      "title": "Crimson Mesh Runner Trainers",
+      "category_slug": "footwear",
+      "description": "Another variant of the Sports Sneakers in Off White Red, featuring a unique design. These sneakers offer style and comfort for casual occasions.",
+      "base_price": "3999.00",
+      "primary_image_url": "/products/crimson-runner-trainers-1.webp",
+      "gallery_images": [
+        "/products/crimson-runner-trainers-1.webp",
+        "/products/crimson-runner-trainers-2.webp",
+        "/products/crimson-runner-trainers-3.webp",
+        "/products/crimson-runner-trainers-4.webp"
+      ],
+      "variants": [
+        {
+          "sku": "MIT-11-CRIMSO-1",
+          "size": "UK 7",
+          "color": "Crimson & White",
+          "price": "3999.00",
+          "stock": 25,
+          "image_url": "/products/crimson-runner-trainers-1.webp"
+        },
+        {
+          "sku": "MIT-11-CRIMSO-2",
+          "size": "UK 8",
+          "color": "Crimson & White",
+          "price": "3999.00",
+          "stock": 12,
+          "image_url": "/products/crimson-runner-trainers-2.webp"
+        },
+        {
+          "sku": "MIT-11-CRIMSO-3",
+          "size": "UK 9",
+          "color": "Ruby Red",
+          "price": "4099.00",
+          "stock": 17,
+          "image_url": "/products/crimson-runner-trainers-3.webp"
+        }
+      ]
+    },
+    {
+      "slug": "champagne-metallic-pumps",
+      "title": "Champagne Metallic Evening Pumps",
+      "category_slug": "footwear",
+      "description": "The Golden Shoes for Women are a glamorous choice for special occasions. Featuring a golden hue and stylish design, they add a touch of luxury to your outfit.",
+      "base_price": "3299.00",
+      "primary_image_url": "/products/champagne-metallic-pumps-1.webp",
+      "gallery_images": [
+        "/products/champagne-metallic-pumps-1.webp",
+        "/products/champagne-metallic-pumps-2.webp",
+        "/products/champagne-metallic-pumps-3.webp",
+        "/products/champagne-metallic-pumps-4.webp"
+      ],
+      "variants": [
+        {
+          "sku": "MIT-12-CHAMPA-1",
+          "size": "UK 4",
+          "color": "Champagne Gold",
+          "price": "3299.00",
+          "stock": 10,
+          "image_url": "/products/champagne-metallic-pumps-1.webp"
+        },
+        {
+          "sku": "MIT-12-CHAMPA-2",
+          "size": "UK 5",
+          "color": "Champagne Gold",
+          "price": "3299.00",
+          "stock": 15,
+          "image_url": "/products/champagne-metallic-pumps-2.webp"
+        },
+        {
+          "sku": "MIT-12-CHAMPA-3",
+          "size": "UK 6",
+          "color": "Brushed Gold",
+          "price": "3399.00",
+          "stock": 20,
+          "image_url": "/products/champagne-metallic-pumps-3.webp"
+        }
+      ]
+    },
+    {
+      "slug": "classic-everyday-ballet-flats",
+      "title": "Classic Everyday Ballet Flats",
+      "category_slug": "footwear",
+      "description": "Pampi Shoes offer a blend of comfort and style for everyday use. With a versatile design, they are suitable for various casual occasions, providing a trendy and relaxed look.",
+      "base_price": "1799.00",
+      "primary_image_url": "/products/classic-everyday-ballet-flats-1.webp",
+      "gallery_images": [
+        "/products/classic-everyday-ballet-flats-1.webp",
+        "/products/classic-everyday-ballet-flats-2.webp",
+        "/products/classic-everyday-ballet-flats-3.webp",
+        "/products/classic-everyday-ballet-flats-4.webp"
+      ],
+      "variants": [
+        {
+          "sku": "MIT-13-CLASSI-1",
+          "size": "UK 4",
+          "color": "Sand",
+          "price": "1799.00",
+          "stock": 13,
+          "image_url": "/products/classic-everyday-ballet-flats-1.webp"
+        },
+        {
+          "sku": "MIT-13-CLASSI-2",
+          "size": "UK 5",
+          "color": "Sand",
+          "price": "1799.00",
+          "stock": 18,
+          "image_url": "/products/classic-everyday-ballet-flats-2.webp"
+        },
+        {
+          "sku": "MIT-13-CLASSI-3",
+          "size": "UK 6",
+          "color": "Warm Taupe",
+          "price": "1899.00",
+          "stock": 23,
+          "image_url": "/products/classic-everyday-ballet-flats-3.webp"
+        }
+      ]
+    },
+    {
+      "slug": "scarlet-suede-strappy-heels",
+      "title": "Scarlet Suede Strappy Heels",
+      "category_slug": "footwear",
+      "description": "The Red Shoes make a bold statement with their vibrant red color. Whether for a party or a casual outing, these shoes add a pop of color and style to your wardrobe.",
+      "base_price": "2999.00",
+      "primary_image_url": "/products/scarlet-suede-strappy-heels-1.webp",
+      "gallery_images": [
+        "/products/scarlet-suede-strappy-heels-1.webp",
+        "/products/scarlet-suede-strappy-heels-2.webp",
+        "/products/scarlet-suede-strappy-heels-3.webp",
+        "/products/scarlet-suede-strappy-heels-4.webp"
+      ],
+      "variants": [
+        {
+          "sku": "MIT-14-SCARLE-1",
+          "size": "UK 4",
+          "color": "Scarlet",
+          "price": "2999.00",
+          "stock": 16,
+          "image_url": "/products/scarlet-suede-strappy-heels-1.webp"
+        },
+        {
+          "sku": "MIT-14-SCARLE-2",
+          "size": "UK 5",
+          "color": "Scarlet",
+          "price": "2999.00",
+          "stock": 21,
+          "image_url": "/products/scarlet-suede-strappy-heels-2.webp"
+        },
+        {
+          "sku": "MIT-14-SCARLE-3",
+          "size": "UK 6",
+          "color": "Crimson",
+          "price": "3099.00",
+          "stock": 26,
+          "image_url": "/products/scarlet-suede-strappy-heels-3.webp"
+        }
+      ]
+    },
+    {
+      "slug": "obsidian-polarized-aviators",
+      "title": "Obsidian Polarized Sunglasses",
+      "category_slug": "accessories",
+      "description": "The Black Sun Glasses are a classic and stylish choice, featuring a sleek black frame and tinted lenses. They provide both UV protection and a fashionable look.",
+      "base_price": "1599.00",
+      "primary_image_url": "/products/obsidian-polarized-aviators-1.webp",
+      "gallery_images": [
+        "/products/obsidian-polarized-aviators-1.webp",
+        "/products/obsidian-polarized-aviators-2.webp",
+        "/products/obsidian-polarized-aviators-3.webp"
+      ],
+      "variants": [
+        {
+          "sku": "MIT-15-OBSIDI-1",
+          "size": "Standard",
+          "color": "Matte Black",
+          "price": "1599.00",
+          "stock": 19,
+          "image_url": "/products/obsidian-polarized-aviators-1.webp"
+        },
+        {
+          "sku": "MIT-15-OBSIDI-2",
+          "size": "Large",
+          "color": "Jet Smoke",
+          "price": "1599.00",
+          "stock": 24,
+          "image_url": "/products/obsidian-polarized-aviators-2.webp"
+        }
+      ]
+    },
+    {
+      "slug": "vintage-tortoise-wayfarers",
+      "title": "Vintage Wayfarer Sunglasses",
+      "category_slug": "accessories",
+      "description": "The Classic Sun Glasses offer a timeless design with a neutral frame and UV-protected lenses. These sunglasses are versatile and suitable for various occasions.",
+      "base_price": "1799.00",
+      "primary_image_url": "/products/vintage-tortoise-wayfarers-1.webp",
+      "gallery_images": [
+        "/products/vintage-tortoise-wayfarers-1.webp",
+        "/products/vintage-tortoise-wayfarers-2.webp",
+        "/products/vintage-tortoise-wayfarers-3.webp"
+      ],
+      "variants": [
+        {
+          "sku": "MIT-16-VINTAG-1",
+          "size": "Standard",
+          "color": "Classic Tortoise",
+          "price": "1799.00",
+          "stock": 22,
+          "image_url": "/products/vintage-tortoise-wayfarers-1.webp"
+        },
+        {
+          "sku": "MIT-16-VINTAG-2",
+          "size": "Large",
+          "color": "Amber Tint",
+          "price": "1799.00",
+          "stock": 27,
+          "image_url": "/products/vintage-tortoise-wayfarers-2.webp"
+        }
+      ]
+    },
+    {
+      "slug": "emerald-tint-retro-frames",
+      "title": "Emerald Tint Retro Frames",
+      "category_slug": "accessories",
+      "description": "The Green and Black Glasses feature a bold combination of green and black colors, adding a touch of vibrancy to your eyewear collection. They are both stylish and eye-catching.",
+      "base_price": "1699.00",
+      "primary_image_url": "/products/emerald-tint-retro-frames-1.webp",
+      "gallery_images": [
+        "/products/emerald-tint-retro-frames-1.webp",
+        "/products/emerald-tint-retro-frames-2.webp",
+        "/products/emerald-tint-retro-frames-3.webp"
+      ],
+      "variants": [
+        {
+          "sku": "MIT-17-EMERAL-1",
+          "size": "Standard",
+          "color": "Emerald & Black",
+          "price": "1699.00",
+          "stock": 25,
+          "image_url": "/products/emerald-tint-retro-frames-1.webp"
+        },
+        {
+          "sku": "MIT-17-EMERAL-2",
+          "size": "Large",
+          "color": "Forest Tint",
+          "price": "1699.00",
+          "stock": 12,
+          "image_url": "/products/emerald-tint-retro-frames-2.webp"
+        }
+      ]
+    },
+    {
+      "slug": "festival-prism-sun-frames",
+      "title": "Festival Prism Sun Frames",
+      "category_slug": "accessories",
+      "description": "The Party Glasses are designed to add flair to your party outfit. With unique shapes or colorful frames, they're perfect for adding a playful touch to your look during celebrations.",
+      "base_price": "1299.00",
+      "primary_image_url": "/products/festival-prism-sun-frames-1.webp",
+      "gallery_images": [
+        "/products/festival-prism-sun-frames-1.webp",
+        "/products/festival-prism-sun-frames-2.webp",
+        "/products/festival-prism-sun-frames-3.webp"
+      ],
+      "variants": [
+        {
+          "sku": "MIT-18-FESTIV-1",
+          "size": "One Size",
+          "color": "Rose Prism",
+          "price": "1299.00",
+          "stock": 10,
+          "image_url": "/products/festival-prism-sun-frames-1.webp"
+        },
+        {
+          "sku": "MIT-18-FESTIV-2",
+          "size": "One Size",
+          "color": "Sunset Amber",
+          "price": "1299.00",
+          "stock": 15,
+          "image_url": "/products/festival-prism-sun-frames-2.webp"
+        }
+      ]
+    },
+    {
+      "slug": "minimalist-uv400-shades",
+      "title": "Minimalist UV400 Shades",
+      "category_slug": "accessories",
+      "description": "The Sunglasses offer a classic and simple design with a focus on functionality. These sunglasses provide essential UV protection while maintaining a timeless look.",
+      "base_price": "1499.00",
+      "primary_image_url": "/products/minimalist-uv400-shades-1.webp",
+      "gallery_images": [
+        "/products/minimalist-uv400-shades-1.webp",
+        "/products/minimalist-uv400-shades-2.webp",
+        "/products/minimalist-uv400-shades-3.webp"
+      ],
+      "variants": [
+        {
+          "sku": "MIT-19-MINIMA-1",
+          "size": "Standard",
+          "color": "Graphite",
+          "price": "1499.00",
+          "stock": 13,
+          "image_url": "/products/minimalist-uv400-shades-1.webp"
+        },
+        {
+          "sku": "MIT-19-MINIMA-2",
+          "size": "Large",
+          "color": "Slate",
+          "price": "1499.00",
+          "stock": 18,
+          "image_url": "/products/minimalist-uv400-shades-2.webp"
+        }
+      ]
+    },
+    {
+      "slug": "emerald-crystal-drop-earrings",
+      "title": "Emerald Crystal Drop Earrings",
+      "category_slug": "accessories",
+      "description": "The Green Crystal Earring is a dazzling accessory that features a vibrant green crystal. With a classic design, it adds a touch of elegance to your ensemble, perfect for formal or special occasions.",
+      "base_price": "1199.00",
+      "primary_image_url": "/products/emerald-crystal-drop-earrings-1.webp",
+      "gallery_images": [
+        "/products/emerald-crystal-drop-earrings-1.webp",
+        "/products/emerald-crystal-drop-earrings-2.webp",
+        "/products/emerald-crystal-drop-earrings-3.webp"
+      ],
+      "variants": [
+        {
+          "sku": "MIT-20-EMERAL-1",
+          "size": "One Size",
+          "color": "Emerald Cut",
+          "price": "1199.00",
+          "stock": 16,
+          "image_url": "/products/emerald-crystal-drop-earrings-1.webp"
+        },
+        {
+          "sku": "MIT-20-EMERAL-2",
+          "size": "One Size",
+          "color": "Silver Setting",
+          "price": "1199.00",
+          "stock": 21,
+          "image_url": "/products/emerald-crystal-drop-earrings-2.webp"
+        }
+      ]
+    },
+    {
+      "slug": "jade-oval-stud-earrings",
+      "title": "Jade Oval Halo Studs",
+      "category_slug": "accessories",
+      "description": "The Green Oval Earring is a stylish and versatile accessory with a unique oval shape. Whether for casual or dressy occasions, its green hue and contemporary design make it a standout piece.",
+      "base_price": "999.00",
+      "primary_image_url": "/products/jade-oval-stud-earrings-1.webp",
+      "gallery_images": [
+        "/products/jade-oval-stud-earrings-1.webp",
+        "/products/jade-oval-stud-earrings-2.webp",
+        "/products/jade-oval-stud-earrings-3.webp"
+      ],
+      "variants": [
+        {
+          "sku": "MIT-21-JADEOV-1",
+          "size": "One Size",
+          "color": "Jade Green",
+          "price": "999.00",
+          "stock": 19,
+          "image_url": "/products/jade-oval-stud-earrings-1.webp"
+        },
+        {
+          "sku": "MIT-21-JADEOV-2",
+          "size": "One Size",
+          "color": "Rhodium Finish",
+          "price": "999.00",
+          "stock": 24,
+          "image_url": "/products/jade-oval-stud-earrings-2.webp"
+        }
+      ]
+    },
+    {
+      "slug": "tropical-leaf-statement-earrings",
+      "title": "Tropical Leaf Statement Earrings",
+      "category_slug": "accessories",
+      "description": "The Tropical Earring is a fun and playful accessory inspired by tropical elements. Featuring vibrant colors and a lively design, it's perfect for adding a touch of summer to your look.",
+      "base_price": "1349.00",
+      "primary_image_url": "/products/tropical-leaf-statement-earrings-1.webp",
+      "gallery_images": [
+        "/products/tropical-leaf-statement-earrings-1.webp",
+        "/products/tropical-leaf-statement-earrings-2.webp",
+        "/products/tropical-leaf-statement-earrings-3.webp"
+      ],
+      "variants": [
+        {
+          "sku": "MIT-22-TROPIC-1",
+          "size": "One Size",
+          "color": "Botanical Gold",
+          "price": "1349.00",
+          "stock": 22,
+          "image_url": "/products/tropical-leaf-statement-earrings-1.webp"
+        },
+        {
+          "sku": "MIT-22-TROPIC-2",
+          "size": "One Size",
+          "color": "Verdant",
+          "price": "1349.00",
+          "stock": 27,
+          "image_url": "/products/tropical-leaf-statement-earrings-2.webp"
+        }
+      ]
+    },
+    {
+      "slug": "cobalt-crossbody-satchel",
+      "title": "Cobalt Top-Handle Satchel",
+      "category_slug": "bags-watches",
+      "description": "The Blue Women's Handbag is a stylish and spacious accessory for everyday use. With a vibrant blue color and multiple compartments, it combines fashion and functionality.",
+      "base_price": "3199.00",
+      "primary_image_url": "/products/cobalt-crossbody-satchel-1.webp",
+      "gallery_images": [
+        "/products/cobalt-crossbody-satchel-1.webp",
+        "/products/cobalt-crossbody-satchel-2.webp",
+        "/products/cobalt-crossbody-satchel-3.webp"
+      ],
+      "variants": [
+        {
+          "sku": "MIT-23-COBALT-1",
+          "size": "One Size",
+          "color": "Cobalt Blue",
+          "price": "3199.00",
+          "stock": 25,
+          "image_url": "/products/cobalt-crossbody-satchel-1.webp"
+        },
+        {
+          "sku": "MIT-23-COBALT-2",
+          "size": "One Size",
+          "color": "Sapphire",
+          "price": "3199.00",
+          "stock": 12,
+          "image_url": "/products/cobalt-crossbody-satchel-2.webp"
+        }
+      ]
+    },
+    {
+      "slug": "ivory-vegan-daypack",
+      "title": "Ivory Vegan Leather Daypack",
+      "category_slug": "bags-watches",
+      "description": "The White Faux Leather Backpack is a trendy and practical backpack for the modern woman. With a sleek white design and ample storage space, it's perfect for both casual and on-the-go styles.",
+      "base_price": "3499.00",
+      "primary_image_url": "/products/ivory-vegan-daypack-1.webp",
+      "gallery_images": [
+        "/products/ivory-vegan-daypack-1.webp",
+        "/products/ivory-vegan-daypack-2.webp",
+        "/products/ivory-vegan-daypack-3.webp"
+      ],
+      "variants": [
+        {
+          "sku": "MIT-24-IVORYV-1",
+          "size": "Regular",
+          "color": "Ivory White",
+          "price": "3499.00",
+          "stock": 10,
+          "image_url": "/products/ivory-vegan-daypack-1.webp"
+        },
+        {
+          "sku": "MIT-24-IVORYV-2",
+          "size": "Large",
+          "color": "Pearl",
+          "price": "3499.00",
+          "stock": 15,
+          "image_url": "/products/ivory-vegan-daypack-2.webp"
+        }
+      ]
+    },
+    {
+      "slug": "heritage-leather-chronograph",
+      "title": "Heritage Tan Leather Watch",
+      "category_slug": "bags-watches",
+      "description": "The Brown Leather Belt Watch is a stylish timepiece with a classic design. Featuring a genuine leather strap and a sleek dial, it adds a touch of sophistication to your look.",
+      "base_price": "4599.00",
+      "primary_image_url": "/products/heritage-leather-chronograph-1.webp",
+      "gallery_images": [
+        "/products/heritage-leather-chronograph-1.webp",
+        "/products/heritage-leather-chronograph-2.webp",
+        "/products/heritage-leather-chronograph-3.webp"
+      ],
+      "variants": [
+        {
+          "sku": "MIT-25-HERITA-1",
+          "size": "40mm",
+          "color": "Saddle Tan",
+          "price": "4599.00",
+          "stock": 13,
+          "image_url": "/products/heritage-leather-chronograph-1.webp"
+        },
+        {
+          "sku": "MIT-25-HERITA-2",
+          "size": "42mm",
+          "color": "Chestnut",
+          "price": "4599.00",
+          "stock": 18,
+          "image_url": "/products/heritage-leather-chronograph-2.webp"
+        }
+      ]
+    },
+    {
+      "slug": "aurelia-gold-mesh-watch",
+      "title": "Aurelia Gold Mesh Wristwatch",
+      "category_slug": "bags-watches",
+      "description": "The Gold Women's Watch is a stunning accessory that combines luxury and style. Featuring a gold-plated case and a chic design, it adds a touch of glamour to any outfit.",
+      "base_price": "4299.00",
+      "primary_image_url": "/products/aurelia-gold-mesh-watch-1.webp",
+      "gallery_images": [
+        "/products/aurelia-gold-mesh-watch-1.webp",
+        "/products/aurelia-gold-mesh-watch-2.webp",
+        "/products/aurelia-gold-mesh-watch-3.webp"
+      ],
+      "variants": [
+        {
+          "sku": "MIT-26-AURELI-1",
+          "size": "34mm",
+          "color": "Champagne Gold",
+          "price": "4299.00",
+          "stock": 16,
+          "image_url": "/products/aurelia-gold-mesh-watch-1.webp"
+        },
+        {
+          "sku": "MIT-26-AURELI-2",
+          "size": "36mm",
+          "color": "Rose Gold",
+          "price": "4299.00",
+          "stock": 21,
+          "image_url": "/products/aurelia-gold-mesh-watch-2.webp"
+        }
+      ]
+    },
+    {
+      "slug": "minimalist-steel-dress-watch",
+      "title": "Minimalist Brushed Steel Watch",
+      "category_slug": "bags-watches",
+      "description": "The Women's Wrist Watch is a versatile and fashionable timepiece for everyday wear. With a comfortable strap and a simple yet elegant design, it complements various styles.",
+      "base_price": "3699.00",
+      "primary_image_url": "/products/minimalist-steel-dress-watch-1.webp",
+      "gallery_images": [
+        "/products/minimalist-steel-dress-watch-1.webp",
+        "/products/minimalist-steel-dress-watch-2.webp",
+        "/products/minimalist-steel-dress-watch-3.webp"
+      ],
+      "variants": [
+        {
+          "sku": "MIT-27-MINIMA-1",
+          "size": "36mm",
+          "color": "Brushed Silver",
+          "price": "3699.00",
+          "stock": 19,
+          "image_url": "/products/minimalist-steel-dress-watch-1.webp"
+        },
+        {
+          "sku": "MIT-27-MINIMA-2",
+          "size": "38mm",
+          "color": "Pearl Dial",
+          "price": "3699.00",
+          "stock": 24,
+          "image_url": "/products/minimalist-steel-dress-watch-2.webp"
+        }
+      ]
+    },
+    {
+      "slug": "african-cherry-bedside-table",
+      "title": "African Cherry Wood Nightstand",
+      "category_slug": "home-living",
+      "description": "The Bedside Table in African Cherry is a stylish and functional addition to your bedroom, providing convenient storage space and a touch of elegance.",
+      "base_price": "6499.00",
+      "primary_image_url": "/products/african-cherry-bedside-table-1.webp",
+      "gallery_images": [
+        "/products/african-cherry-bedside-table-1.webp",
+        "/products/african-cherry-bedside-table-2.webp",
+        "/products/african-cherry-bedside-table-3.webp"
+      ],
+      "variants": [
+        {
+          "sku": "MIT-28-AFRICA-1",
+          "size": "Compact",
+          "color": "Natural Cherry",
+          "price": "6499.00",
+          "stock": 22,
+          "image_url": "/products/african-cherry-bedside-table-1.webp"
+        },
+        {
+          "sku": "MIT-28-AFRICA-2",
+          "size": "Standard",
+          "color": "Warm Walnut",
+          "price": "6499.00",
+          "stock": 27,
+          "image_url": "/products/african-cherry-bedside-table-2.webp"
+        }
+      ]
+    },
+    {
+      "slug": "artisan-macrame-decor-swing",
+      "title": "Artisan Indoor Decor Swing",
+      "category_slug": "home-living",
+      "description": "The Decoration Swing is a charming addition to your home decor. Crafted with intricate details, it adds a touch of elegance and whimsy to any room.",
+      "base_price": "2799.00",
+      "primary_image_url": "/products/artisan-macrame-decor-swing-1.webp",
+      "gallery_images": [
+        "/products/artisan-macrame-decor-swing-1.webp",
+        "/products/artisan-macrame-decor-swing-2.webp",
+        "/products/artisan-macrame-decor-swing-3.webp"
+      ],
+      "variants": [
+        {
+          "sku": "MIT-29-ARTISA-1",
+          "size": "Single",
+          "color": "Natural Ecru",
+          "price": "2799.00",
+          "stock": 25,
+          "image_url": "/products/artisan-macrame-decor-swing-1.webp"
+        },
+        {
+          "sku": "MIT-29-ARTISA-2",
+          "size": "Wide",
+          "color": "Warm Sand",
+          "price": "2799.00",
+          "stock": 12,
+          "image_url": "/products/artisan-macrame-decor-swing-2.webp"
+        }
+      ]
+    },
+    {
+      "slug": "terracotta-ceramic-planter",
+      "title": "Minimalist Ceramic Planter Pot",
+      "category_slug": "home-living",
+      "description": "The Plant Pot is a stylish container for your favorite plants. With a sleek design, it complements your indoor or outdoor garden, adding a modern touch to your plant display.",
+      "base_price": "899.00",
+      "primary_image_url": "/products/terracotta-ceramic-planter-1.webp",
+      "gallery_images": [
+        "/products/terracotta-ceramic-planter-1.webp",
+        "/products/terracotta-ceramic-planter-2.webp",
+        "/products/terracotta-ceramic-planter-3.webp",
+        "/products/terracotta-ceramic-planter-4.webp"
+      ],
+      "variants": [
+        {
+          "sku": "MIT-30-TERRAC-1",
+          "size": "Small 6in",
+          "color": "Matte Sage",
+          "price": "899.00",
+          "stock": 10,
+          "image_url": "/products/terracotta-ceramic-planter-1.webp"
+        },
+        {
+          "sku": "MIT-30-TERRAC-2",
+          "size": "Medium 8in",
+          "color": "Ivory Clay",
+          "price": "899.00",
+          "stock": 15,
+          "image_url": "/products/terracotta-ceramic-planter-2.webp"
+        },
+        {
+          "sku": "MIT-30-TERRAC-3",
+          "size": "Large 10in",
+          "color": "Stone",
+          "price": "999.00",
+          "stock": 20,
+          "image_url": "/products/terracotta-ceramic-planter-3.webp"
+        }
+      ]
+    },
+    {
+      "slug": "nordic-bamboo-mug-stand",
+      "title": "Nordic Countertop Mug Tree Stand",
+      "category_slug": "home-living",
+      "description": "The Mug Tree Stand is a stylish and space-saving solution for organizing your mugs. Keep your favorite mugs easily accessible and neatly displayed in your kitchen.",
+      "base_price": "799.00",
+      "primary_image_url": "/products/nordic-bamboo-mug-stand-1.webp",
+      "gallery_images": [
+        "/products/nordic-bamboo-mug-stand-1.webp",
+        "/products/nordic-bamboo-mug-stand-2.webp"
+      ],
+      "variants": [
+        {
+          "sku": "MIT-31-NORDIC-1",
+          "size": "6-Hook",
+          "color": "Natural Wood",
+          "price": "799.00",
+          "stock": 13,
+          "image_url": "/products/nordic-bamboo-mug-stand-1.webp"
+        },
+        {
+          "sku": "MIT-31-NORDIC-2",
+          "size": "8-Hook",
+          "color": "Espresso Wood",
+          "price": "799.00",
+          "stock": 18,
+          "image_url": "/products/nordic-bamboo-mug-stand-2.webp"
+        }
+      ]
+    },
+    {
+      "slug": "pro-guard-cricket-helmet",
+      "title": "Pro-Guard Titanium Grille Cricket Helmet",
+      "category_slug": "home-living",
+      "description": "The Cricket Helmet is a protective headgear worn by cricket players, especially batsmen and wicketkeepers. It provides protection against fast bowling and bouncers.",
+      "base_price": "3599.00",
+      "primary_image_url": "/products/pro-guard-cricket-helmet-1.webp",
+      "gallery_images": [
+        "/products/pro-guard-cricket-helmet-1.webp",
+        "/products/pro-guard-cricket-helmet-2.webp",
+        "/products/pro-guard-cricket-helmet-3.webp",
+        "/products/pro-guard-cricket-helmet-4.webp"
+      ],
+      "variants": [
+        {
+          "sku": "MIT-32-PROGUA-1",
+          "size": "Medium",
+          "color": "Navy Blue",
+          "price": "3599.00",
+          "stock": 16,
+          "image_url": "/products/pro-guard-cricket-helmet-1.webp"
+        },
+        {
+          "sku": "MIT-32-PROGUA-2",
+          "size": "Large",
+          "color": "Royal Navy",
+          "price": "3599.00",
+          "stock": 21,
+          "image_url": "/products/pro-guard-cricket-helmet-2.webp"
+        }
+      ]
+    }
+  ]
+}
