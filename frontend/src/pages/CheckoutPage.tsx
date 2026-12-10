@@ -9,6 +9,12 @@ import {
 } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import { SkBrandLogo } from "../components/SkBrandLogo";
+import {
+  useAddresses,
+  useCreateAddress,
+  useDeleteAddress,
+  useUpdateAddress,
+} from "../hooks/useAddresses";
 import { CART_QUERY_KEY, useCart, useValidateCoupon } from "../hooks/useCart";
 import { useCheckout } from "../hooks/useCheckout";
 import { ORDERS_QUERY_KEY, orderDetailQueryKey } from "../hooks/useOrders";
@@ -21,6 +27,8 @@ import {
   formatINR,
   type CouponPreviewDTO,
   type OrderDetailDTO,
+  type SaveAddressRequestDTO,
+  type SavedAddressDTO,
   type ShippingAddressDTO,
 } from "../types/api";
 
@@ -48,6 +56,10 @@ export function CheckoutPage() {
   const { config } = useSiteConfig();
   const brandName = config.brand_name.trim() || "SK";
   const cartQuery = useCart();
+  const addressesQuery = useAddresses();
+  const createAddressMutation = useCreateAddress();
+  const updateAddressMutation = useUpdateAddress();
+  const deleteAddressMutation = useDeleteAddress();
   const validateCouponMutation = useValidateCoupon();
   const checkoutMutation = useCheckout();
 
@@ -65,6 +77,14 @@ export function CheckoutPage() {
     country: "India",
     phone: user?.phone ?? "",
   }));
+
+  const [selectedAddressId, setSelectedAddressId] = useState<
+    string | "new" | null
+  >(null);
+  const [saveForFuture, setSaveForFuture] = useState<boolean>(true);
+  const [addressLabel, setAddressLabel] = useState<string>("Home");
+  const [addressError, setAddressError] = useState<string | null>(null);
+  const [addressSuccess, setAddressSuccess] = useState<string | null>(null);
 
   const [couponInput, setCouponInput] = useState<string>(
     () => initialStatePreview?.code ?? initialCouponParam
@@ -85,7 +105,11 @@ export function CheckoutPage() {
     null
   );
   const autoValidatedCouponRef = useRef(false);
+  const hasUserTypedShippingRef = useRef(false);
+  const autoPrefilledAddressRef = useRef(false);
 
+  const addressLabelId = useId();
+  const saveForFutureId = useId();
   const fullNameId = useId();
   const line1Id = useId();
   const line1HintId = useId();
@@ -103,6 +127,35 @@ export function CheckoutPage() {
   const items = cartQuery.data?.items ?? [];
   const subtotalAmount = cartQuery.data?.subtotal_amount ?? "0.00";
   const appliedCouponCode = couponPreview?.code ?? "";
+  const addresses = useMemo(
+    () => addressesQuery.data ?? [],
+    [addressesQuery.data]
+  );
+
+  useEffect(() => {
+    if (
+      autoPrefilledAddressRef.current ||
+      hasUserTypedShippingRef.current ||
+      addresses.length === 0
+    ) {
+      return;
+    }
+    const defaultAddr =
+      addresses.find((addr) => addr.is_default) ?? addresses[0];
+    if (!defaultAddr) return;
+    autoPrefilledAddressRef.current = true;
+    setSelectedAddressId(defaultAddr.id);
+    setShipping({
+      full_name: defaultAddr.full_name,
+      line1: defaultAddr.line1,
+      line2: defaultAddr.line2 ?? "",
+      city: defaultAddr.city,
+      state: defaultAddr.state,
+      postal_code: defaultAddr.postal_code,
+      country: defaultAddr.country,
+      phone: defaultAddr.phone,
+    });
+  }, [addresses]);
 
   useEffect(() => {
     if (
@@ -168,6 +221,12 @@ export function CheckoutPage() {
   };
 
   const updateField = (key: keyof ShippingAddressDTO, value: string) => {
+    hasUserTypedShippingRef.current = true;
+    setAddressSuccess(null);
+    setAddressError(null);
+    if (selectedAddressId && selectedAddressId !== "new") {
+      setSelectedAddressId("new");
+    }
     setShipping((prev) => ({ ...prev, [key]: value }));
     setFieldErrors((prev) => {
       const nestedKey = `shipping_address.${key}`;
@@ -177,6 +236,130 @@ export function CheckoutPage() {
       delete next[key];
       return next;
     });
+  };
+
+  const resetAddressDraftState = () => {
+    setSelectedAddressId(null);
+    setAddressLabel("Home");
+    setSaveForFuture(true);
+    setAddressError(null);
+    setAddressSuccess(null);
+  };
+
+  const handleSelectAddress = (addr: SavedAddressDTO) => {
+    setSelectedAddressId(addr.id);
+    setShipping({
+      full_name: addr.full_name,
+      line1: addr.line1,
+      line2: addr.line2 ?? "",
+      city: addr.city,
+      state: addr.state,
+      postal_code: addr.postal_code,
+      country: addr.country,
+      phone: addr.phone,
+    });
+    setFieldErrors({});
+    setCheckoutError(null);
+    setAddressError(null);
+    setAddressSuccess(null);
+  };
+
+  const handleUseNewAddress = () => {
+    setSelectedAddressId("new");
+    setShipping({
+      full_name: "",
+      line1: "",
+      line2: "",
+      city: "",
+      state: "",
+      postal_code: "",
+      country: "India",
+      phone: user?.phone ?? "",
+    });
+    setAddressLabel("Home");
+    setSaveForFuture(true);
+    setFieldErrors({});
+    setCheckoutError(null);
+    setAddressError(null);
+    setAddressSuccess(null);
+  };
+
+  const buildSaveAddressPayload = (): SaveAddressRequestDTO => ({
+    label: addressLabel.trim() || "Home",
+    full_name: normalizedShipping.full_name,
+    line1: normalizedShipping.line1,
+    ...(normalizedShipping.line2 ? { line2: normalizedShipping.line2 } : {}),
+    city: normalizedShipping.city,
+    state: normalizedShipping.state,
+    postal_code: normalizedShipping.postal_code,
+    country: normalizedShipping.country,
+    phone: normalizedShipping.phone,
+    is_default: addresses.length === 0,
+  });
+
+  const handleSetDefaultAddress = async (id: string) => {
+    setAddressError(null);
+    setAddressSuccess(null);
+    try {
+      await updateAddressMutation.mutateAsync({
+        id,
+        payload: { is_default: true },
+      });
+      setAddressSuccess("Default shipping address updated.");
+    } catch (err) {
+      setAddressError(
+        extractApiError(err, "Unable to update default address.").message
+      );
+    }
+  };
+
+  const handleDeleteAddress = async (id: string) => {
+    setAddressError(null);
+    setAddressSuccess(null);
+    try {
+      await deleteAddressMutation.mutateAsync(id);
+      if (selectedAddressId === id) {
+        const remaining = addresses.filter((addr) => addr.id !== id);
+        if (remaining.length > 0) {
+          const fallback =
+            remaining.find((addr) => addr.is_default) ?? remaining[0];
+          if (fallback) {
+            handleSelectAddress(fallback);
+          }
+        } else {
+          handleUseNewAddress();
+        }
+      }
+    } catch (err) {
+      setAddressError(
+        extractApiError(err, "Unable to delete saved address.").message
+      );
+    }
+  };
+
+  const handleSaveAddressNow = async () => {
+    setAddressError(null);
+    setAddressSuccess(null);
+    setCheckoutError(null);
+    const clientErrors = validateClientShipping();
+    if (Object.keys(clientErrors).length > 0) {
+      setFieldErrors(clientErrors);
+      setAddressError(
+        "Please complete all required shipping address fields before saving."
+      );
+      return;
+    }
+    try {
+      const saved = await createAddressMutation.mutateAsync(
+        buildSaveAddressPayload()
+      );
+      setSelectedAddressId(saved.id);
+      setAddressSuccess("Shipping address saved to your address book.");
+    } catch (err) {
+      setAddressError(
+        extractApiError(err, "Unable to save shipping address.").message
+      );
+    }
   };
 
   const getFieldError = (key: keyof ShippingAddressDTO): string[] | undefined =>
@@ -269,6 +452,22 @@ export function CheckoutPage() {
     isSubmittingRef.current = true;
     const idempotencyKey = getStableIdempotencyKey();
 
+    if (
+      (selectedAddressId === "new" ||
+        selectedAddressId === null ||
+        addresses.length === 0) &&
+      saveForFuture
+    ) {
+      try {
+        const saved = await createAddressMutation.mutateAsync(
+          buildSaveAddressPayload()
+        );
+        setSelectedAddressId(saved.id);
+      } catch {
+        // Non-blocking if offline or address endpoint is unavailable
+      }
+    }
+
     try {
       const response = await checkoutMutation.mutateAsync({
         idempotencyKey,
@@ -287,6 +486,7 @@ export function CheckoutPage() {
       queryClient.setQueryData(orderDetailQueryKey(order.id), order);
 
       if (paymentSession === null) {
+        resetAddressDraftState();
         await queryClient.invalidateQueries({ queryKey: CART_QUERY_KEY });
         await queryClient.invalidateQueries({ queryKey: ORDERS_QUERY_KEY });
         void navigate(`/orders/${order.id}?confirmed=1`, { replace: true });
@@ -307,6 +507,7 @@ export function CheckoutPage() {
           }
 
           const finishOrderRedirect = (confirmed: boolean) => {
+            resetAddressDraftState();
             void queryClient.invalidateQueries({ queryKey: CART_QUERY_KEY });
             void queryClient.invalidateQueries({ queryKey: ORDERS_QUERY_KEY });
             const suffix = confirmed ? "?confirmed=1" : "";
@@ -354,6 +555,7 @@ export function CheckoutPage() {
       }
 
       // Unsupported/future provider fallback: view pending order safely
+      resetAddressDraftState();
       await queryClient.invalidateQueries({ queryKey: CART_QUERY_KEY });
       await queryClient.invalidateQueries({ queryKey: ORDERS_QUERY_KEY });
       void navigate(`/orders/${order.id}`, { replace: true });
@@ -432,6 +634,14 @@ export function CheckoutPage() {
     ? couponPreview.total_after_discount
     : subtotalAmount;
   const isBusy = checkoutMutation.isPending || isLaunchingGateway;
+  const isAddressMutationBusy =
+    createAddressMutation.isPending ||
+    updateAddressMutation.isPending ||
+    deleteAddressMutation.isPending;
+  const showSaveAddressControls =
+    addresses.length === 0 ||
+    selectedAddressId === "new" ||
+    selectedAddressId === null;
 
   return (
     <div className="container">
@@ -508,6 +718,111 @@ export function CheckoutPage() {
           <h2 style={{ marginTop: 0, fontSize: "1.25rem" }}>
             Shipping Address
           </h2>
+
+          {addresses.length > 0 ? (
+            <div
+              className="saved-addresses-section"
+              aria-label="Saved addresses"
+            >
+              <div className="saved-addresses-header">
+                <h3 className="saved-addresses-title">Saved Addresses</h3>
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  aria-pressed={selectedAddressId === "new"}
+                  onClick={handleUseNewAddress}
+                  disabled={isBusy || isAddressMutationBusy}
+                >
+                  + Use a New Address
+                </button>
+              </div>
+
+              <div className="saved-addresses-grid">
+                {addresses.map((addr) => {
+                  const isSelected = selectedAddressId === addr.id;
+                  return (
+                    <div
+                      key={addr.id}
+                      className={`saved-address-card${
+                        isSelected ? " saved-address-card-selected" : ""
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        className="saved-address-select-btn"
+                        aria-pressed={isSelected}
+                        onClick={() => handleSelectAddress(addr)}
+                        disabled={isBusy}
+                      >
+                        <div className="saved-address-card-top">
+                          <span className="saved-address-label">
+                            {addr.label || "Saved Address"}
+                          </span>
+                          {addr.is_default ? (
+                            <span className="badge badge-in-stock">Default</span>
+                          ) : null}
+                        </div>
+                        <div className="saved-address-body">
+                          <strong>{addr.full_name}</strong>
+                          <span>
+                            {addr.line1}
+                            {addr.line2 ? `, ${addr.line2}` : ""}
+                          </span>
+                          <span>
+                            {addr.city}, {addr.state} {addr.postal_code}
+                          </span>
+                          <span>
+                            {addr.country} &middot; {addr.phone}
+                          </span>
+                        </div>
+                      </button>
+
+                      <div className="saved-address-actions">
+                        {!addr.is_default ? (
+                          <button
+                            type="button"
+                            className="btn btn-outline btn-sm"
+                            onClick={() => void handleSetDefaultAddress(addr.id)}
+                            disabled={isBusy || isAddressMutationBusy}
+                          >
+                            Set Default
+                          </button>
+                        ) : null}
+                        <button
+                          type="button"
+                          className="btn btn-danger-ghost btn-sm"
+                          onClick={() => void handleDeleteAddress(addr.id)}
+                          disabled={isBusy || isAddressMutationBusy}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
+
+          {addressError ? (
+            <div
+              className="alert alert-error"
+              role="alert"
+              style={{ marginBottom: "1rem" }}
+            >
+              {addressError}
+            </div>
+          ) : null}
+
+          {addressSuccess ? (
+            <div
+              className="alert alert-success"
+              role="status"
+              style={{ marginBottom: "1rem" }}
+            >
+              {addressSuccess}
+            </div>
+          ) : null}
 
           <form
             onSubmit={(e) => void handleCheckoutSubmit(e)}
@@ -719,11 +1034,59 @@ export function CheckoutPage() {
               ) : null}
             </div>
 
-            <div className="checkout-field-span" style={{ marginTop: "0.5rem" }}>
+            {showSaveAddressControls ? (
+              <>
+                <div className="field-group checkout-field-span">
+                  <label htmlFor={addressLabelId} className="field-label">
+                    Address Label
+                  </label>
+                  <input
+                    id={addressLabelId}
+                    name="address_label"
+                    type="text"
+                    className="field-input"
+                    placeholder="Home, Work, Studio..."
+                    value={addressLabel}
+                    onChange={(e) => setAddressLabel(e.target.value)}
+                    disabled={isBusy || createAddressMutation.isPending}
+                  />
+                </div>
+
+                <div className="checkout-field-span checkout-checkbox-row">
+                  <input
+                    id={saveForFutureId}
+                    type="checkbox"
+                    checked={saveForFuture}
+                    onChange={(e) => setSaveForFuture(e.target.checked)}
+                    disabled={isBusy}
+                  />
+                  <label htmlFor={saveForFutureId} className="field-label">
+                    Save this shipping address for future orders
+                  </label>
+                </div>
+              </>
+            ) : null}
+
+            <div
+              className="checkout-field-span checkout-submit-actions"
+              style={{ marginTop: "0.5rem" }}
+            >
+              {showSaveAddressControls ? (
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  onClick={() => void handleSaveAddressNow()}
+                  disabled={isBusy || createAddressMutation.isPending}
+                >
+                  {createAddressMutation.isPending
+                    ? "Saving Address..."
+                    : "Save Address Now"}
+                </button>
+              ) : null}
               <button
                 type="submit"
                 className="btn btn-primary"
-                style={{ width: "100%" }}
+                style={{ flex: 1 }}
                 disabled={isBusy}
               >
                 {isLaunchingGateway

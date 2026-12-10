@@ -6,6 +6,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
@@ -35,6 +36,7 @@ import type {
   OrderDetailDTO,
   OrderSummaryDTO,
   PaginatedResponse,
+  SavedAddressDTO,
 } from "../../types/api";
 
 const MOCK_CART: CartDTO = {
@@ -687,5 +689,288 @@ describe("Milestone 4 — Checkout, Coupons, Razorpay Trusted Types, Orders & Se
     renderApp("/");
     expect(await screen.findByText("meera")).toBeInTheDocument();
     expect(useAuthStore.getState().accessToken).toBe("restored-jwt");
+  });
+
+  it("auto-prefills default saved address, sets default via PATCH, deletes via DELETE, and saves new address via POST during checkout", async () => {
+    const user = userEvent.setup();
+    setSignedInUser();
+
+    let savedAddresses: SavedAddressDTO[] = [
+      {
+        id: "addr-work",
+        label: "Work",
+        full_name: "Meera Nair",
+        line1: "99 Nariman Point",
+        line2: "Suite 12",
+        city: "Mumbai",
+        state: "Maharashtra",
+        postal_code: "400021",
+        country: "India",
+        phone: "+919876543211",
+        is_default: false,
+        created_at: "2026-12-09T10:00:00Z",
+        updated_at: "2026-12-09T10:00:00Z",
+      },
+      {
+        id: "addr-home",
+        label: "Home",
+        full_name: "Meera Nair",
+        line1: "42 Marine Drive",
+        line2: "Apt 5B",
+        city: "Mumbai",
+        state: "Maharashtra",
+        postal_code: "400001",
+        country: "India",
+        phone: "+919876543210",
+        is_default: true,
+        created_at: "2026-12-10T09:00:00Z",
+        updated_at: "2026-12-10T09:00:00Z",
+      },
+    ];
+
+    const createdPayloads: unknown[] = [];
+    const patchedCalls: Array<{ url: string; body: unknown }> = [];
+    const deletedUrls: string[] = [];
+    const orderResult = makeOrderDetail({
+      id: "ord-addr-1",
+      order_number: "ORD-ADDR-001",
+    });
+
+    api.defaults.adapter = async (config) => {
+      if (config.url === "/api/cart/") {
+        return makeOk(config, MOCK_CART);
+      }
+      if (config.url === "/api/auth/addresses/" && config.method === "get") {
+        return makeOk(config, savedAddresses);
+      }
+      if (config.url === "/api/auth/addresses/" && config.method === "post") {
+        const body =
+          typeof config.data === "string"
+            ? JSON.parse(config.data)
+            : config.data;
+        createdPayloads.push(body);
+        const created: SavedAddressDTO = {
+          id: "addr-new-1",
+          label: body.label ?? "Home",
+          full_name: body.full_name,
+          line1: body.line1,
+          line2: body.line2 ?? "",
+          city: body.city,
+          state: body.state,
+          postal_code: body.postal_code,
+          country: body.country,
+          phone: body.phone,
+          is_default: Boolean(body.is_default),
+          created_at: "2026-12-10T11:00:00Z",
+          updated_at: "2026-12-10T11:00:00Z",
+        };
+        savedAddresses = [created, ...savedAddresses];
+        return makeOk(config, created, 201);
+      }
+      if (
+        config.url?.startsWith("/api/auth/addresses/") &&
+        config.method === "patch"
+      ) {
+        const body =
+          typeof config.data === "string"
+            ? JSON.parse(config.data)
+            : config.data;
+        patchedCalls.push({ url: config.url, body });
+        const targetId = config.url
+          .replace("/api/auth/addresses/", "")
+          .replace(/\/$/, "");
+        savedAddresses = savedAddresses.map((addr) =>
+          addr.id === targetId
+            ? { ...addr, ...body, is_default: Boolean(body.is_default) }
+            : body.is_default
+              ? { ...addr, is_default: false }
+              : addr
+        );
+        const updated = savedAddresses.find((addr) => addr.id === targetId)!;
+        return makeOk(config, updated);
+      }
+      if (
+        config.url?.startsWith("/api/auth/addresses/") &&
+        config.method === "delete"
+      ) {
+        deletedUrls.push(config.url);
+        const targetId = config.url
+          .replace("/api/auth/addresses/", "")
+          .replace(/\/$/, "");
+        savedAddresses = savedAddresses.filter((addr) => addr.id !== targetId);
+        return makeOk(config, null, 204);
+      }
+      if (config.url === "/api/coupons/validate/") {
+        return makeOk(config, {
+          code: "FREE100",
+          discount_type: "PERCENT",
+          discount_value: "100.00",
+          discount_amount: "1999.00",
+          total_after_discount: "0.00",
+        });
+      }
+      if (config.url === "/api/checkout/") {
+        return makeOk(
+          config,
+          { order: orderResult, payment_session: null },
+          201
+        );
+      }
+      if (config.url === `/api/orders/${orderResult.id}/`) {
+        return makeOk(config, orderResult);
+      }
+      throw makeHttpError(config, 404, {});
+    };
+
+    renderApp("/checkout?coupon=FREE100");
+
+    // 1. Auto-prefills shipping fields from the default saved address (Home)
+    await waitFor(() => {
+      expect(screen.getByLabelText(/Address Line 1/i)).toHaveValue(
+        "42 Marine Drive"
+      );
+    });
+    expect(screen.getByLabelText(/Full Name/i)).toHaveValue("Meera Nair");
+    expect(screen.getByLabelText(/Postal Code/i)).toHaveValue("400001");
+
+    const savedSection = screen.getByLabelText(/Saved addresses/i);
+    const workCard = within(savedSection)
+      .getByText("Work")
+      .closest(".saved-address-card") as HTMLElement;
+    const homeCard = within(savedSection)
+      .getByText("Home")
+      .closest(".saved-address-card") as HTMLElement;
+
+    expect(within(homeCard).getByText("Default")).toBeInTheDocument();
+    expect(
+      within(workCard).getByRole("button", { name: /Set Default/i })
+    ).toBeInTheDocument();
+
+    // 2. Set Work as Default via PATCH
+    await user.click(
+      within(workCard).getByRole("button", { name: /Set Default/i })
+    );
+    await waitFor(() => {
+      expect(patchedCalls).toEqual([
+        {
+          url: "/api/auth/addresses/addr-work/",
+          body: { is_default: true },
+        },
+      ]);
+    });
+    await waitFor(() => {
+      expect(within(workCard).getByText("Default")).toBeInTheDocument();
+    });
+
+    // 3. Delete Home address via DELETE
+    await user.click(within(homeCard).getByRole("button", { name: /Delete/i }));
+    await waitFor(() => {
+      expect(deletedUrls).toEqual(["/api/auth/addresses/addr-home/"]);
+    });
+    await waitFor(() => {
+      expect(within(savedSection).queryByText("Home")).not.toBeInTheDocument();
+    });
+
+    // 4. Switch to "+ Use a New Address", verify checkbox checked by default, and submit order -> POSTs new address
+    await user.click(
+      screen.getByRole("button", { name: /\+ Use a New Address/i })
+    );
+    expect(screen.getByLabelText(/Address Line 1/i)).toHaveValue("");
+    const saveCheckbox = screen.getByLabelText(
+      /Save this shipping address for future orders/i
+    ) as HTMLInputElement;
+    expect(saveCheckbox).toBeChecked();
+
+    const labelInput = screen.getByLabelText(/Address Label/i);
+    await user.clear(labelInput);
+    await user.type(labelInput, "Studio");
+    await user.type(screen.getByLabelText(/Full Name/i), "Meera Nair");
+    await user.type(screen.getByLabelText(/Address Line 1/i), "18 Kala Ghoda");
+    await user.type(screen.getByLabelText(/^City$/i), "Mumbai");
+    await user.type(screen.getByLabelText(/^State$/i), "Maharashtra");
+    await user.type(screen.getByLabelText(/Postal Code/i), "400001");
+    const phoneInput = screen.getByLabelText(/Phone Number/i);
+    await user.clear(phoneInput);
+    await user.type(phoneInput, "+919876543210");
+
+    await user.click(screen.getByRole("button", { name: /Place Order/i }));
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("heading", { name: /Order Confirmed/i })
+      ).toBeInTheDocument();
+    });
+
+    expect(createdPayloads).toEqual([
+      {
+        label: "Studio",
+        full_name: "Meera Nair",
+        line1: "18 Kala Ghoda",
+        city: "Mumbai",
+        state: "Maharashtra",
+        postal_code: "400001",
+        country: "India",
+        phone: "+919876543210",
+        is_default: false,
+      },
+    ]);
+    const addressKeys = Object.keys(localStorage).filter((k) =>
+      k.toLowerCase().includes("addr")
+    );
+    expect(addressKeys).toEqual([]);
+    expect(JSON.stringify(localStorage)).not.toContain("18 Kala Ghoda");
+  });
+
+  it("saves a new address immediately when clicking Save Address Now", async () => {
+    const user = userEvent.setup();
+    setSignedInUser();
+
+    let savedAddresses: SavedAddressDTO[] = [];
+    api.defaults.adapter = async (config) => {
+      if (config.url === "/api/cart/") {
+        return makeOk(config, MOCK_CART);
+      }
+      if (config.url === "/api/auth/addresses/" && config.method === "get") {
+        return makeOk(config, savedAddresses);
+      }
+      if (config.url === "/api/auth/addresses/" && config.method === "post") {
+        const body =
+          typeof config.data === "string"
+            ? JSON.parse(config.data)
+            : config.data;
+        const created: SavedAddressDTO = {
+          id: "addr-saved-now",
+          label: body.label ?? "Home",
+          full_name: body.full_name,
+          line1: body.line1,
+          line2: body.line2 ?? "",
+          city: body.city,
+          state: body.state,
+          postal_code: body.postal_code,
+          country: body.country,
+          phone: body.phone,
+          is_default: Boolean(body.is_default),
+          created_at: "2026-12-10T12:00:00Z",
+          updated_at: "2026-12-10T12:00:00Z",
+        };
+        savedAddresses = [created];
+        return makeOk(config, created, 201);
+      }
+      throw makeHttpError(config, 404, {});
+    };
+
+    renderApp("/checkout");
+    await screen.findByLabelText(/Full Name/i);
+    await fillShippingForm(user);
+
+    await user.click(screen.getByRole("button", { name: /Save Address Now/i }));
+
+    expect(
+      await screen.findByText(/Shipping address saved to your address book/i)
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByLabelText(/Saved addresses/i)
+    ).toBeInTheDocument();
+    expect(screen.getByText("Default")).toBeInTheDocument();
   });
 });
