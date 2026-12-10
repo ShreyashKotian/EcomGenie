@@ -355,14 +355,23 @@ describe("Milestone 4 — Checkout, Coupons, Razorpay Trusted Types, Orders & Se
     const user = userEvent.setup();
     setSignedInUser();
 
-    // 1. Unit check TrustedTypes default policy creation & URL allowlist
+    // 1. Unit check TrustedTypes default policy creation, URL allowlist & HTML sanitizer
+    let capturedCreateHTML: ((html: string) => string) | undefined;
     const createPolicyMock = vi.fn(
       (
         _name: string,
-        opts: { createScriptURL: (url: string) => string }
-      ) => ({
-        createScriptURL: (u: string) => `trusted:${opts.createScriptURL(u)}`,
-      })
+        opts: {
+          createHTML?: (html: string) => string;
+          createScriptURL: (url: string) => string;
+        }
+      ) => {
+        capturedCreateHTML = opts.createHTML;
+        return {
+          createHTML: (h: string) =>
+            opts.createHTML ? opts.createHTML(h) : h,
+          createScriptURL: (u: string) => `trusted:${opts.createScriptURL(u)}`,
+        };
+      }
     );
     (
       window as unknown as {
@@ -375,6 +384,13 @@ describe("Milestone 4 — Checkout, Coupons, Razorpay Trusted Types, Orders & Se
     expect(toTrustedScriptUrl(RAZORPAY_CHECKOUT_SCRIPT_URL)).toBe(
       `trusted:${RAZORPAY_CHECKOUT_SCRIPT_URL}`
     );
+    expect(
+      toTrustedScriptUrl(
+        "https://cdn.razorpay.com/static/cx/razorpay-risk-detection/bundle.js"
+      )
+    ).toBe(
+      "trusted:https://cdn.razorpay.com/static/cx/razorpay-risk-detection/bundle.js"
+    );
     expect(toTrustedScriptUrl(STRIPE_SCRIPT_URL)).toBe(
       `trusted:${STRIPE_SCRIPT_URL}`
     );
@@ -383,8 +399,14 @@ describe("Milestone 4 — Checkout, Coupons, Razorpay Trusted Types, Orders & Se
     );
     expect(createPolicyMock).toHaveBeenCalledWith(
       "default",
-      expect.objectContaining({ createScriptURL: expect.any(Function) })
+      expect.objectContaining({
+        createHTML: expect.any(Function),
+        createScriptURL: expect.any(Function),
+      })
     );
+    expect(
+      capturedCreateHTML?.("<style>.razorpay-container > iframe{height:100%;}</style><script>alert(1)</script>")
+    ).toBe("<style>.razorpay-container > iframe{height:100%;}</style>");
 
     // 2. Razorpay modal launch from CheckoutPage
     let capturedRzpOptions: RazorpayOptions | null = null;

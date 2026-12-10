@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
+    { "source": "/api/(.*)", "destination": "https://ecomgenie.onrender.com/api/$1" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ],
   "headers": [
@@ -13,10 +14,10 @@
         { "key": "X-Frame-Options", "value": "DENY" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
         { "key": "Permissions-Policy", "value": "camera=(), geolocation=(), microphone=()" },
-        { "key": "Reporting-Endpoints", "value": "csp-endpoint=\"https://api.yourdomain.com/api/csp-reports/\"" },
+        { "key": "Reporting-Endpoints", "value": "csp-endpoint=\"https://ecomgenie.vercel.app/api/csp-reports/\"" },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' https://checkout.razorpay.com https://js.stripe.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://res.cloudinary.com; connect-src 'self' https://api.yourdomain.com https://api.razorpay.com https://lumberjack.razorpay.com https://api.stripe.com; frame-src https://api.razorpay.com https://js.stripe.com https://hooks.stripe.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; trusted-types dompurify default; require-trusted-types-for 'script'; report-to csp-endpoint"
+          "value": "default-src 'self'; script-src 'self' https://checkout.razorpay.com https://cdn.razorpay.com https://js.stripe.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://res.cloudinary.com https://cdn.razorpay.com; connect-src 'self' https://ecomgenie.onrender.com https://api.razorpay.com https://checkout.razorpay.com https://cdn.razorpay.com https://lumberjack.razorpay.com https://lumberjack-cx.razorpay.com https://lumberjack-metrics.razorpay.com https://api.stripe.com; frame-src https://api.razorpay.com https://checkout.razorpay.com https://js.stripe.com https://hooks.stripe.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; trusted-types dompurify default; require-trusted-types-for 'script'; report-to csp-endpoint"
         }
       ]
     }

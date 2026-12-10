@@ -1,3 +1,5 @@
+import DOMPurify from "dompurify";
+
 export const RAZORPAY_CHECKOUT_SCRIPT_URL =
   "https://checkout.razorpay.com/v1/checkout.js";
 export const STRIPE_SCRIPT_URL = "https://js.stripe.com/v3/";
@@ -46,6 +48,7 @@ interface TrustedScriptURLLike {
 }
 
 interface TrustedTypePolicyLike {
+  createHTML?(input: string): unknown;
   createScriptURL(input: string): TrustedScriptURLLike | string;
 }
 
@@ -55,6 +58,7 @@ interface TrustedTypesFactoryLike {
   createPolicy(
     policyName: string,
     policyOptions: {
+      createHTML?: (dirty: string) => string;
       createScriptURL: (url: string) => string;
     }
   ): TrustedTypePolicyLike;
@@ -88,6 +92,12 @@ export function initTrustedTypesPolicy(): TrustedTypePolicyLike | null {
   }
   try {
     cachedDefaultPolicy = tt.createPolicy("default", {
+      createHTML: (dirty: string) =>
+        DOMPurify.sanitize(dirty, {
+          FORCE_BODY: true,
+          ADD_TAGS: ["style"],
+          RETURN_TRUSTED_TYPE: false,
+        }),
       createScriptURL: (u: string) => {
         if (
           u === RAZORPAY_CHECKOUT_SCRIPT_URL ||
@@ -100,6 +110,13 @@ export function initTrustedTypesPolicy(): TrustedTypePolicyLike | null {
           if (
             parsed.origin === window.location.origin &&
             parsed.pathname.startsWith("/assets/") &&
+            parsed.pathname.endsWith(".js")
+          ) {
+            return parsed.toString();
+          }
+          if (
+            parsed.origin === "https://cdn.razorpay.com" &&
+            parsed.pathname.startsWith("/static/") &&
             parsed.pathname.endsWith(".js")
           ) {
             return parsed.toString();
