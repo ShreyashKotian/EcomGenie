@@ -1,5 +1,5 @@
 /**
- * Exact wire-boundary DTOs matching CONTRACTS.md (§3 – §5.4).
+ * Exact wire-boundary DTOs matching CONTRACTS.md (§3 – §5.6).
  * All REST API JSON payloads and query params use snake_case.
  */
 
@@ -355,4 +355,34 @@ export interface ContactInquiryPayloadDTO {
 export interface ContactInquiryResponseDTO {
   id: string;
   message: string;
+}
+
+// §5.6 Saved Shipping Address Book DTOs
+export interface SavedAddressDTO {
+  id: string;
+  label: string;
+  full_name: string;
+  line1: string;
+  line2: string;
+  city: string;
+  state: string;
+  postal_code: string;
+  country: string;
+  phone: string;
+  is_default: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SaveAddressRequestDTO {
+  label?: string;
+  full_name: string;
+  line1: string;
+  line2?: string;
+  city: string;
+  state: string;
+  postal_code: string;
+  country: string;
+  phone: string;
+  is_default?: boolean;
 }
