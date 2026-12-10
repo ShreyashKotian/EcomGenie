@@ -24,7 +24,8 @@
 
 | Domain Rule | Type / Constraint Specification |
 |---|---|
-| **Primary Keys** | `UUIDField(primary_key=True, default=uuid.uuid4, editable=False)` on all domain entities (`User`, `Category`, `Product`, `ProductVariant`, `Cart`, `CartItem`, `Coupon`, `CouponRedemption`, `Order`, `OrderItem`, `Payment`, `WebhookEvent`, `StoreSettings`, `ContactInquiry`, `ChatSession`, `ChatMessage`). |
+| **Primary Keys** | `UUIDField(primary_key=True, default=uuid.uuid4, editable=False)` on all domain entities (`User`, `SavedAddress`, `Category`, `Product`, `ProductVariant`, `Cart`, `CartItem`, `Coupon`, `CouponRedemption`, `Order`, `OrderItem`, `Payment`, `WebhookEvent`, `StoreSettings`, `ContactInquiry`, `ChatSession`, `ChatMessage`). |
+| **Saved Default Address** | `SavedAddress` (`accounts.SavedAddress`): `UniqueConstraint(fields=["user"], condition=Q(is_default=True), name="uniq_default_saved_address_per_user")`; max `20` saved addresses per user enforced at API layer. |
 | **Store Settings Singleton** | `StoreSettings.singleton_key = CharField(max_length=16, unique=True, default="default", editable=False)`; accessed via `StoreSettings.get_solo()`. Hex colors (`primary_color`, `accent_color`) must match `^#[0-9a-fA-F]{6}$`; external URLs in `social_links`, `google_maps_url`, and `author_*_url` must be `https://...` (or blank). |
 | **Catalog & Order Money** | `DecimalField(max_digits=10, decimal_places=2)` serialized as fixed 2-decimal string `"49.99"` in JSON (`COERCE_DECIMAL_TO_STRING = True`). **Never** `FloatField`. |
 | **Gateway Minor Units** | `Payment.amount_minor = BigIntegerField()` (integer cents for USD or paise for INR). |
@@ -132,6 +133,15 @@ All `4xx`/`5xx` API responses return a normalized JSON object:
 |---|---|---|---|
 | `GET /api/site-config/` | `AllowAny` | — | `200` `SiteConfigDTO`: `{ "brand_name": str, "tagline": str, "short_description": str, "logo_text": str, "logo_url": str, "primary_color": "#RRGGBB", "accent_color": "#RRGGBB", "currency_code": str, "currency_symbol": str, "country_name": str, "hero_eyebrow": str, "hero_headline": str, "hero_subtitle": str, "hero_primary_cta_label": str, "hero_secondary_cta_label": str, "about_headline": str, "about_intro": str, "about_story": str, "established_year": int \| null, "founder_name": str, "founder_role": str, "founder_quote": str, "about_mission": str, "about_vision": str, "about_values": Array<{ "title": str, "description": str }>, "why_choose_us": Array<{ "title": str, "description": str }>, "achievements": Array<{ "label": str, "value": str }>, "official_email": str, "support_email": str, "support_phone": str, "whatsapp_number": str, "is_online_only": bool, "physical_address": str, "operating_hours": str, "support_hours_note": str, "google_maps_url": str, "enable_contact_form": bool, "social_links": Record<string, string>, "footer_copyright_name": str, "footer_note": str, "show_payment_icons": bool, "supported_payment_methods": Array<str>, "show_author_credit": bool, "author_name": str, "author_url": str, "author_linkedin_url": str, "author_code360_url": str, "seo_title": str, "seo_description": str, "shipping_notice": str, "policies": { "privacy": str, "terms": str, "shipping": str, "refund": str }, "updated_at": iso }` |
 | `POST /api/contact/` | `AllowAny` (`auth=[]`), `contact` (`5/min`) | `{ "full_name": str, "email": str, "phone"?: str, "subject": str, "message": str, "website"?: str }` *(honeypot `website` must be empty; returns `400` if populated or if `enable_contact_form` is `False`)* | `201` `{ "id": uuid, "message": str }` |
+
+### 5.6 Saved Shipping Address Book Endpoints (`/api/auth/addresses/*`)
+
+| Method & Path | Auth | Request Body | Success Response |
+|---|---|---|---|
+| `GET /api/auth/addresses/` | `IsAuthenticated` (`IsOwner` scoped queryset) | — | `200` `Array<SavedAddressDTO>`: `[{ "id": uuid, "label": str, "full_name": str, "line1": str, "line2": str, "city": str, "state": str, "postal_code": str, "country": str, "phone": str, "is_default": bool, "created_at": iso, "updated_at": iso }]` *(ordered by `-is_default`, `-updated_at`)* |
+| `POST /api/auth/addresses/` | `IsAuthenticated` | `{ "label"?: str, "full_name": str, "line1": str, "line2"?: str, "city": str, "state": str, "postal_code": str, "country": str, "phone": str, "is_default"?: bool }` *(first saved address automatically defaults to `is_default: true`; max `20` per user)* | `201` `SavedAddressDTO` |
+| `PATCH /api/auth/addresses/<uuid:pk>/` | `IsAuthenticated` + `IsOwner` | Partial `SavedAddress` fields *(updating `is_default: true` atomically clears prior default for `request.user`)* | `200` `SavedAddressDTO` (`404` for non-owned IDs) |
+| `DELETE /api/auth/addresses/<uuid:pk>/` | `IsAuthenticated` + `IsOwner` | — *(if deleting default address, promotes most recently updated remaining address to default)* | `204 No Content` (`404` for non-owned IDs) |
 
 ---
 
