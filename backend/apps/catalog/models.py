@@ -36,7 +36,8 @@ class Product(models.Model):
     slug = models.SlugField(max_length=240, unique=True)
     description = models.TextField(blank=True)
     base_price = models.DecimalField(max_digits=10, decimal_places=2)
-    primary_image_url = models.URLField(max_length=500, blank=True)
+    primary_image_url = models.CharField(max_length=500, blank=True)
+    gallery_images = models.JSONField(default=list, blank=True)
     cloudinary_public_id = models.CharField(max_length=255, blank=True)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -64,6 +65,7 @@ class ProductVariant(models.Model):
     color = models.CharField(max_length=48, blank=True)
     price = models.DecimalField(max_digits=10, decimal_places=2)
     stock = models.PositiveIntegerField(default=0)
+    image_url = models.CharField(max_length=500, blank=True)
     is_active = models.BooleanField(default=True)
 
     class Meta:

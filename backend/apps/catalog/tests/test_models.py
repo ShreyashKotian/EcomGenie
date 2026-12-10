@@ -46,9 +46,40 @@ class TestCatalogModels:
         index_fields = [tuple(idx.fields) for idx in Product._meta.indexes]
         assert ("is_active", "category") in index_fields
         assert ("base_price",) in index_fields
+        assert product.gallery_images == []
 
         with pytest.raises(ProtectedError):
             category.delete()
+
+    def test_product_gallery_images_and_charfield_urls(self):
+        category = Category.objects.create(name="Apparel", slug="test-gallery-apparel")
+        gallery = [
+            "/products/sample-1.webp",
+            "/products/sample-2.webp",
+            "https://res.cloudinary.com/demo/image/upload/sample-3.webp",
+        ]
+        product = Product.objects.create(
+            category=category,
+            title="Gallery Tee",
+            slug="test-gallery-tee",
+            base_price=Decimal("1499.00"),
+            primary_image_url="/products/sample-1.webp",
+            gallery_images=gallery,
+        )
+        product.full_clean()
+        product.refresh_from_db()
+        assert product.primary_image_url == "/products/sample-1.webp"
+        assert product.gallery_images == gallery
+
+        other = Product.objects.create(
+            category=category,
+            title="Plain Tee",
+            slug="test-plain-tee",
+            base_price=Decimal("999.00"),
+        )
+        assert other.gallery_images == []
+        assert isinstance(Product._meta.get_field("primary_image_url"), models.CharField)
+        assert isinstance(Product._meta.get_field("gallery_images"), models.JSONField)
 
     def test_product_variant_constraints_and_decimal_price(self):
         category = Category.objects.create(name="Bags", slug="test-bags")
@@ -65,9 +96,14 @@ class TestCatalogModels:
             color="Black",
             price=Decimal("1999.00"),
             stock=10,
+            image_url="/products/daypack-1.webp",
         )
+        variant.full_clean()
+        variant.refresh_from_db()
         assert isinstance(variant.id, uuid.UUID)
         assert str(variant) == "Daypack (DAY-BLK-OS)"
+        assert variant.image_url == "/products/daypack-1.webp"
+        assert isinstance(ProductVariant._meta.get_field("image_url"), models.CharField)
 
         price_field = ProductVariant._meta.get_field("price")
         assert isinstance(price_field, models.DecimalField)
@@ -97,13 +133,22 @@ class TestCatalogModels:
                 )
 
     def test_seed_catalog_command_is_idempotent(self):
+        from apps.orders.models import Coupon
+
         call_command("seed_catalog")
-        assert Category.objects.count() == 4
-        assert Product.objects.count() == 6
-        assert ProductVariant.objects.filter(is_active=True).count() >= 12
+        assert Category.objects.count() == 7
+        assert Product.objects.count() == 38
+        assert ProductVariant.objects.filter(is_active=True).count() == 94
+        assert Coupon.objects.filter(code__in=["WELCOME10", "FLAT200", "FREE100"]).count() == 3
+
+        sample_product = Product.objects.get(slug="supima-crewneck-tee")
+        assert sample_product.primary_image_url == "/products/supima-crewneck-tee-1.webp"
+        assert len(sample_product.gallery_images) == 4
+        sample_variant = ProductVariant.objects.get(sku="SUP-TEE-BLK-M")
+        assert sample_variant.image_url == "/products/supima-crewneck-tee-2.webp"
 
         initial_variant_count = ProductVariant.objects.count()
         call_command("seed_catalog")
-        assert Category.objects.count() == 4
-        assert Product.objects.count() == 6
+        assert Category.objects.count() == 7
+        assert Product.objects.count() == 38
         assert ProductVariant.objects.count() == initial_variant_count
