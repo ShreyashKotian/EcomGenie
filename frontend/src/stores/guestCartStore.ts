@@ -32,12 +32,17 @@ export interface GuestCartState {
   getMergePayload: () => MergeCartRequestDTO;
 }
 
+function normalizeInt(value: number, fallback: number): number {
+  return Number.isFinite(value) ? Math.trunc(value) : fallback;
+}
+
 function clampQuantity(qty: number, availableStock: number): number {
-  const safeMin = Math.max(1, Math.trunc(qty));
-  if (availableStock > 0) {
-    return Math.min(safeMin, availableStock);
+  const safeQty = Math.max(1, normalizeInt(qty, 1));
+  const safeStock = Math.max(0, normalizeInt(availableStock, 0));
+  if (safeStock <= 0) {
+    return 1;
   }
-  return safeMin;
+  return Math.min(safeQty, safeStock);
 }
 
 export function getGuestCartItemLineTotal(item: Pick<GuestCartItem, "unit_price" | "quantity">): string {
@@ -49,7 +54,7 @@ export function getGuestCartSubtotal(items: ReadonlyArray<GuestCartItem>): strin
 }
 
 export function getGuestCartTotalCount(items: ReadonlyArray<Pick<GuestCartItem, "quantity">>): number {
-  return items.reduce((acc, item) => acc + Math.max(1, item.quantity), 0);
+  return items.reduce((acc, item) => acc + Math.max(1, normalizeInt(item.quantity, 1)), 0);
 }
 
 export const useGuestCartStore = create<GuestCartState>()(
@@ -57,7 +62,8 @@ export const useGuestCartStore = create<GuestCartState>()(
     (set, get) => ({
       items: [],
       addItem: (input) => {
-        const addQty = Math.max(1, Math.trunc(input.quantity ?? 1));
+        const rawQty = input.quantity ?? 1;
+        const addQty = Math.max(1, normalizeInt(rawQty, 1));
         set((state) => {
           const existingIndex = state.items.findIndex(
             (item) => item.variant_id === input.variant_id
@@ -77,14 +83,14 @@ export const useGuestCartStore = create<GuestCartState>()(
                   size: input.size,
                   color: input.color,
                   unit_price: input.unit_price,
-                  available_stock: input.available_stock,
+                  available_stock: Math.max(0, normalizeInt(input.available_stock, 0)),
                 },
               ],
             };
           }
           const nextItems = state.items.map((item, idx) => {
             if (idx !== existingIndex) return item;
-            const latestStock = input.available_stock;
+            const latestStock = Math.max(0, normalizeInt(input.available_stock, 0));
             return {
               ...item,
               product_title: input.product_title,
@@ -95,14 +101,17 @@ export const useGuestCartStore = create<GuestCartState>()(
               color: input.color,
               unit_price: input.unit_price,
               available_stock: latestStock,
-              quantity: clampQuantity(item.quantity + addQty, latestStock),
+              quantity: clampQuantity(
+                Math.max(1, normalizeInt(item.quantity, 1)) + addQty,
+                latestStock
+              ),
             };
           });
           return { items: nextItems };
         });
       },
       updateQuantity: (variantId, quantity) => {
-        const nextRaw = Math.max(1, Math.trunc(quantity));
+        const nextRaw = Math.max(1, normalizeInt(quantity, 1));
         set((state) => ({
           items: state.items.map((item) =>
             item.variant_id === variantId
@@ -119,7 +128,7 @@ export const useGuestCartStore = create<GuestCartState>()(
       getMergePayload: () => {
         const items: GuestCartMergeItemDTO[] = get().items.map((item) => ({
           variant_id: item.variant_id,
-          quantity: Math.max(1, Math.trunc(item.quantity)),
+          quantity: Math.max(1, normalizeInt(item.quantity, 1)),
         }));
         return { items };
       },

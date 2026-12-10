@@ -38,7 +38,7 @@ export function minorUnitsToDecimalString(minorUnits: number): string {
 }
 
 export function multiplyDecimalString(unitPrice: string, quantity: number): string {
-  const safeQty = Math.max(0, Math.trunc(quantity));
+  const safeQty = Number.isFinite(quantity) ? Math.max(0, Math.trunc(quantity)) : 0;
   const unitMinor = parseDecimalToMinorUnits(unitPrice);
   return minorUnitsToDecimalString(unitMinor * safeQty);
 }

@@ -243,3 +243,30 @@ export interface OrderDetailDTO {
   items: OrderItemDTO[];
   payment_status: string | null;
 }
+
+export interface CheckoutItemDTO {
+  variant_id: string;
+  quantity: number;
+}
+
+export interface CheckoutRequestDTO {
+  shipping_address: ShippingAddressDTO;
+  coupon_code?: string;
+  items?: CheckoutItemDTO[];
+}
+
+export type PaymentProvider = "STRIPE" | "RAZORPAY";
+
+export interface PaymentSessionDTO {
+  provider: PaymentProvider;
+  provider_order_id: string;
+  amount_minor: number;
+  currency: string;
+  client_secret?: string;
+  razorpay_key_id?: string;
+}
+
+export interface CheckoutResponseDTO {
+  order: OrderDetailDTO;
+  payment_session: PaymentSessionDTO | null;
+}

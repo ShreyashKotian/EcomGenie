@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { Navigate, Outlet, useLocation } from "react-router";
-import { api, refreshAccessToken } from "../lib/api";
+import { bootstrapAuthSession } from "../lib/api";
 import { useAuthStore } from "../stores/authStore";
-import type { UserDTO } from "../types/api";
 
 export function ProtectedRoute() {
   const location = useLocation();
@@ -19,22 +18,11 @@ export function ProtectedRoute() {
     }
 
     let active = true;
-    (async () => {
-      try {
-        await refreshAccessToken();
-        const { data: user } = await api.get<UserDTO>("/api/auth/me/");
-        if (active) {
-          useAuthStore.getState().setUser(user);
-        }
-      } catch {
-        useAuthStore.getState().clearAuth();
-      } finally {
-        useAuthStore.getState().setBootstrapped(true);
-        if (active) {
-          setIsChecking(false);
-        }
+    void bootstrapAuthSession().finally(() => {
+      if (active) {
+        setIsChecking(false);
       }
-    })();
+    });
 
     return () => {
       active = false;

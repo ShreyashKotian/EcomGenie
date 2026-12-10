@@ -8,6 +8,7 @@ import {
   useValidateCoupon,
 } from "../hooks/useCart";
 import { extractApiError } from "../lib/api";
+import { useImeSafeEnter } from "../lib/ime";
 import { useAuthStore } from "../stores/authStore";
 import {
   getGuestCartItemLineTotal,
@@ -131,8 +132,7 @@ export function CartPage() {
     }
   };
 
-  const handleCouponSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const applyCouponPreview = async () => {
     const normalizedCode = couponCodeInput.trim().toUpperCase();
     if (!normalizedCode) return;
 
@@ -141,7 +141,7 @@ export function CartPage() {
 
     if (!isAuthenticated) {
       setCouponMessage(
-        "Sign in to preview coupon discounts against your account eligibility."
+        "Coupons validate at signed-in checkout. Sign in to preview your discount."
       );
       return;
     }
@@ -149,7 +149,6 @@ export function CartPage() {
     try {
       const preview = await validateCouponMutation.mutateAsync({
         code: normalizedCode,
-        subtotal_amount: subtotalAmount,
       });
       setCouponPreview(preview);
     } catch (err) {
@@ -158,6 +157,16 @@ export function CartPage() {
       );
     }
   };
+
+  const handleCouponSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    await applyCouponPreview();
+  };
+
+  const couponImeHandlers = useImeSafeEnter<HTMLInputElement>((event) => {
+    event.preventDefault();
+    void applyCouponPreview();
+  });
 
   if (isAuthenticated && serverCartQuery.isLoading) {
     return (
@@ -256,7 +265,8 @@ export function CartPage() {
           {rows.map((row) => {
             const canDecrement = row.quantity > 1 && !isMutatingCart;
             const canIncrement =
-              (row.availableStock <= 0 || row.quantity < row.availableStock) &&
+              row.availableStock > 0 &&
+              row.quantity < row.availableStock &&
               !isMutatingCart;
 
             return (
@@ -288,6 +298,14 @@ export function CartPage() {
                   </p>
                   <p style={{ margin: 0, fontWeight: 600, fontSize: "0.95rem" }}>
                     {formatINR(row.unitPrice)} each
+                    {row.availableStock <= 0 ? (
+                      <span
+                        className="badge badge-out-stock"
+                        style={{ marginLeft: "0.5rem" }}
+                      >
+                        Out of Stock
+                      </span>
+                    ) : null}
                   </p>
                 </div>
 
@@ -366,7 +384,9 @@ export function CartPage() {
                 Coupon Code Preview
               </label>
               <p id={couponHintId} className="field-hint">
-                Read-only discount preview (final check runs at checkout).
+                {isAuthenticated
+                  ? "Read-only discount preview (final check runs at checkout)."
+                  : "Coupons validate at signed-in checkout."}
               </p>
               <div style={{ display: "flex", gap: "0.5rem" }}>
                 <input
@@ -376,9 +396,12 @@ export function CartPage() {
                   aria-describedby={couponHintId}
                   spellCheck={false}
                   autoComplete="off"
+                  enterKeyHint="done"
                   placeholder="WELCOME10"
                   value={couponCodeInput}
                   onChange={(e) => setCouponCodeInput(e.target.value)}
+                  onCompositionEnd={couponImeHandlers.onCompositionEnd}
+                  onKeyDown={couponImeHandlers.onKeyDown}
                 />
                 <button
                   type="submit"
@@ -458,7 +481,18 @@ export function CartPage() {
 
           <div style={{ marginTop: "1.25rem" }}>
             <Link
-              to={isAuthenticated ? "/checkout" : "/login?next=%2Fcheckout"}
+              to={
+                isAuthenticated
+                  ? couponPreview
+                    ? `/checkout?coupon=${encodeURIComponent(couponPreview.code)}`
+                    : "/checkout"
+                  : "/login?next=%2Fcheckout"
+              }
+              state={
+                isAuthenticated && couponPreview
+                  ? { couponPreview }
+                  : undefined
+              }
               className="btn btn-primary"
               style={{ width: "100%" }}
             >

@@ -1,6 +1,8 @@
+import { useEffect } from "react";
 import { Link, NavLink, Outlet } from "react-router";
 import { useLogout } from "../hooks/useAuth";
 import { useCart } from "../hooks/useCart";
+import { bootstrapAuthSession } from "../lib/api";
 import { useAuthStore } from "../stores/authStore";
 import {
   getGuestCartTotalCount,
@@ -10,9 +12,16 @@ import {
 export function Layout() {
   const accessToken = useAuthStore((state) => state.accessToken);
   const user = useAuthStore((state) => state.user);
+  const isBootstrapped = useAuthStore((state) => state.isBootstrapped);
   const guestItems = useGuestCartStore((state) => state.items);
   const { data: serverCart } = useCart();
   const logoutMutation = useLogout();
+
+  useEffect(() => {
+    if (!accessToken && !isBootstrapped) {
+      void bootstrapAuthSession();
+    }
+  }, [accessToken, isBootstrapped]);
 
   const cartCount = accessToken
     ? (serverCart?.items ?? []).reduce((sum, item) => sum + item.quantity, 0)

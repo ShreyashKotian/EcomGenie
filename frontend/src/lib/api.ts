@@ -4,6 +4,7 @@ import type {
   ApiErrorEnvelope,
   CsrfResponseDTO,
   TokenRefreshResponseDTO,
+  UserDTO,
 } from "../types/api";
 
 export const API_BASE: string = import.meta.env.VITE_API_URL ?? "";
@@ -98,6 +99,35 @@ export async function refreshAccessToken(): Promise<string> {
     });
   }
   return refreshPromise;
+}
+
+let bootstrapPromise: Promise<void> | null = null;
+
+/**
+ * Single-flight silent auth bootstrap for reloads (public or protected routes).
+ * Uses refresh cookie + CSRF without redirecting public routes on 401.
+ */
+export async function bootstrapAuthSession(): Promise<void> {
+  const { accessToken, isBootstrapped } = useAuthStore.getState();
+  if (accessToken || isBootstrapped) {
+    return;
+  }
+  if (!bootstrapPromise) {
+    bootstrapPromise = (async () => {
+      try {
+        await refreshAccessToken();
+        const { data: user } = await api.get<UserDTO>("/api/auth/me/");
+        useAuthStore.getState().setUser(user);
+      } catch {
+        useAuthStore.getState().clearAuth();
+      } finally {
+        useAuthStore.getState().setBootstrapped(true);
+      }
+    })().finally(() => {
+      bootstrapPromise = null;
+    });
+  }
+  return bootstrapPromise;
 }
 
 api.interceptors.request.use((config) => {
