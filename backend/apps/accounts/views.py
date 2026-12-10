@@ -6,11 +6,17 @@ from axes.helpers import get_lockout_message
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db import transaction
+from django.db.models import QuerySet
 from django.middleware.csrf import get_token
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
 from rest_framework import status
-from rest_framework.exceptions import AuthenticationFailed, PermissionDenied
+from rest_framework.exceptions import (
+    AuthenticationFailed,
+    NotFound,
+    PermissionDenied,
+    ValidationError,
+)
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -23,8 +29,12 @@ from rest_framework_simplejwt.serializers import (
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.core.throttling import EdgeScopedRateThrottle
+from apps.orders.permissions import IsOwner
 
-from .serializers import RegisterSerializer, UserSerializer
+from .models import SavedAddress
+from .serializers import RegisterSerializer, SavedAddressSerializer, UserSerializer
+
+MAX_SAVED_ADDRESSES = 20
 
 User = get_user_model()
 
@@ -231,5 +241,120 @@ class MeView(APIView):
             UserSerializer(request.user).data,
             status=status.HTTP_200_OK,
         )
+        response["Cache-Control"] = "no-store"
+        return response
+
+
+class _BaseSavedAddressView(APIView):
+    """Base view enforcing authenticated ownership scoping for SavedAddress endpoints."""
+
+    permission_classes = [IsAuthenticated, IsOwner]
+    throttle_classes: list[type] = []
+    pagination_class = None
+
+    def get_queryset(self) -> QuerySet[SavedAddress]:
+        return SavedAddress.objects.filter(user=self.request.user)
+
+
+class SavedAddressListCreateView(_BaseSavedAddressView):
+    """GET / POST /api/auth/addresses/ — lists and creates saved shipping addresses."""
+
+    def get(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        addresses = self.get_queryset().order_by("-is_default", "-updated_at")
+        response = Response(
+            SavedAddressSerializer(addresses, many=True).data,
+            status=status.HTTP_200_OK,
+        )
+        response["Cache-Control"] = "no-store"
+        return response
+
+    def post(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        serializer = SavedAddressSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        with transaction.atomic():
+            User.objects.select_for_update().only("id").get(pk=request.user.pk)
+            existing = list(
+                self.get_queryset().select_for_update()
+            )
+            if len(existing) >= MAX_SAVED_ADDRESSES:
+                raise ValidationError(
+                    f"Maximum of {MAX_SAVED_ADDRESSES} saved addresses allowed per user."
+                )
+
+            is_default = bool(serializer.validated_data.get("is_default", False))
+            if not existing:
+                is_default = True
+            elif is_default:
+                SavedAddress.objects.filter(
+                    user=request.user, is_default=True
+                ).update(is_default=False)
+
+            address = serializer.save(user=request.user, is_default=is_default)
+
+        response = Response(
+            SavedAddressSerializer(address).data,
+            status=status.HTTP_201_CREATED,
+        )
+        response["Cache-Control"] = "no-store"
+        return response
+
+
+class SavedAddressDetailView(_BaseSavedAddressView):
+    """PATCH / DELETE /api/auth/addresses/<uuid:pk>/ — updates or removes an owned address."""
+
+    def patch(self, request: Request, pk: Any, *args: Any, **kwargs: Any) -> Response:
+        with transaction.atomic():
+            User.objects.select_for_update().only("id").get(pk=request.user.pk)
+            addresses = list(self.get_queryset().select_for_update())
+            address = next((addr for addr in addresses if addr.pk == pk), None)
+            if address is None:
+                raise NotFound("Saved address not found.")
+
+            self.check_object_permissions(request, address)
+
+            serializer = SavedAddressSerializer(
+                address, data=request.data, partial=True
+            )
+            serializer.is_valid(raise_exception=True)
+
+            if serializer.validated_data.get("is_default") is True:
+                SavedAddress.objects.filter(
+                    user=request.user, is_default=True
+                ).exclude(pk=address.pk).update(is_default=False)
+
+            address = serializer.save()
+
+        response = Response(
+            SavedAddressSerializer(address).data,
+            status=status.HTTP_200_OK,
+        )
+        response["Cache-Control"] = "no-store"
+        return response
+
+    def delete(self, request: Request, pk: Any, *args: Any, **kwargs: Any) -> Response:
+        with transaction.atomic():
+            User.objects.select_for_update().only("id").get(pk=request.user.pk)
+            addresses = list(self.get_queryset().select_for_update())
+            address = next((addr for addr in addresses if addr.pk == pk), None)
+            if address is None:
+                raise NotFound("Saved address not found.")
+
+            self.check_object_permissions(request, address)
+
+            was_default = address.is_default
+            address.delete()
+
+            if was_default:
+                next_default = (
+                    SavedAddress.objects.filter(user=request.user)
+                    .order_by("-updated_at", "-created_at")
+                    .first()
+                )
+                if next_default is not None:
+                    next_default.is_default = True
+                    next_default.save(update_fields=["is_default"])
+
+        response = Response(status=status.HTTP_204_NO_CONTENT)
         response["Cache-Control"] = "no-store"
         return response

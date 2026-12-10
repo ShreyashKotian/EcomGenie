@@ -20,9 +20,30 @@ from rest_framework_simplejwt.token_blacklist.models import (
     OutstandingToken,
 )
 from unfold.admin import ModelAdmin as UnfoldModelAdmin
+from unfold.admin import TabularInline as UnfoldTabularInline
 from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationForm
 
+from .models import SavedAddress
+
 User = get_user_model()
+
+
+class SavedAddressInline(UnfoldTabularInline):
+    model = SavedAddress
+    tab = True
+    extra = 0
+    fields = (
+        "label",
+        "full_name",
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "postal_code",
+        "country",
+        "phone",
+        "is_default",
+    )
 
 
 @admin.register(User)
@@ -30,6 +51,7 @@ class UserAdmin(BaseUserAdmin, UnfoldModelAdmin):
     form = UserChangeForm
     add_form = UserCreationForm
     change_password_form = AdminPasswordChangeForm
+    inlines = [SavedAddressInline]
     compressed_fields = True
     warn_unsaved_form = True
     list_filter_submit = True
