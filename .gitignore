@@ -34,8 +34,10 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Multi-Agent Git Worktrees, Neon CLI Pin, Local Binaries & OS / IDE
+# Multi-Agent Git Worktrees, Local Onboarding Profiles, Neon CLI Pin, Local Binaries & OS / IDE
 .worktrees/
+customization/
+*.custom.json
 .neon
 *.zip
 razorpay.exe
