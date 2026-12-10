@@ -116,15 +116,13 @@ export function CatalogPage() {
     applySearch();
   });
 
+  const supportsNativePopover =
+    typeof HTMLElement !== "undefined" &&
+    typeof HTMLElement.prototype.showPopover === "function";
+
   const openFilterPopover = () => {
-    setFilterDrawerOpen(true);
-    const dialog = filterDialogRef.current;
-    if (dialog && typeof dialog.showPopover === "function") {
-      try {
-        dialog.showPopover();
-      } catch {
-        // Already open or unsupported in headless test DOM
-      }
+    if (!supportsNativePopover) {
+      setFilterDrawerOpen(!isFilterDrawerOpen);
     }
   };
 
@@ -246,7 +244,7 @@ export function CatalogPage() {
         ref={filterDialogRef}
         id={filterPopoverId}
         popover="auto"
-        open={isFilterDrawerOpen || undefined}
+        open={!supportsNativePopover && isFilterDrawerOpen ? true : undefined}
         className="filter-popover"
         aria-labelledby={filterTitleId}
         onToggle={(event) => {

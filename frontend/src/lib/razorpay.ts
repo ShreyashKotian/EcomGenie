@@ -69,7 +69,7 @@ declare global {
 let cachedDefaultPolicy: TrustedTypePolicyLike | null = null;
 let razorpayLoadPromise: Promise<RazorpayConstructor> | null = null;
 
-function getOrCreateTrustedTypesPolicy(): TrustedTypePolicyLike | null {
+export function initTrustedTypesPolicy(): TrustedTypePolicyLike | null {
   if (typeof window === "undefined") {
     return null;
   }
@@ -95,6 +95,18 @@ function getOrCreateTrustedTypesPolicy(): TrustedTypePolicyLike | null {
         ) {
           return u;
         }
+        try {
+          const parsed = new URL(u, window.location.origin);
+          if (
+            parsed.origin === window.location.origin &&
+            parsed.pathname.startsWith("/assets/") &&
+            parsed.pathname.endsWith(".js")
+          ) {
+            return parsed.toString();
+          }
+        } catch {
+          // Fall through to reject malformed URL
+        }
         throw new TypeError("Untrusted script URL");
       },
     });
@@ -105,7 +117,7 @@ function getOrCreateTrustedTypesPolicy(): TrustedTypePolicyLike | null {
 }
 
 export function toTrustedScriptUrl(url: string): TrustedScriptURLLike | string {
-  const policy = getOrCreateTrustedTypesPolicy();
+  const policy = initTrustedTypesPolicy();
   return policy ? policy.createScriptURL(url) : url;
 }
 

@@ -1,0 +1,117 @@
+name: EcomSite CI & Security Gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend-ci:
+    name: Backend (Django Check, Audit & Pytest)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: ecom_ci
+          POSTGRES_USER: ecom_user
+          POSTGRES_PASSWORD: ecom_ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      SECRET_KEY: ci-verification-only-50-plus-char-high-entropy-secret-key-9f4c2a8b1d
+      ALLOWED_HOSTS: api.yourdomain.com,localhost,127.0.0.1,testserver
+      CORS_ALLOWED_ORIGINS: https://www.yourdomain.com
+      FRONTEND_ORIGIN: https://www.yourdomain.com
+      CSRF_COOKIE_DOMAIN: .yourdomain.com
+      ADMIN_URL: ops-portal-ci-9f4c2a/
+      DATABASE_URL: postgresql://ecom_user:ecom_ci_password@localhost:5432/ecom_ci
+      DIRECT_DATABASE_URL: postgresql://ecom_user:ecom_ci_password@localhost:5432/ecom_ci
+      DB_SSL_REQUIRE: "False"
+      STORE_CURRENCY: INR
+      PAYMENT_PROVIDER: RAZORPAY
+      RAZORPAY_WEBHOOK_SECRET: whsec_ci_test_secret
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install system libmagic
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libmagic1
+
+      - name: Install Python dependencies
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Run Python supply-chain audit (pip-audit)
+        working-directory: backend
+        run: python -m pip_audit
+
+      - name: Verify WhiteNoise static collection & production deploy check
+        working-directory: backend
+        env:
+          DEBUG: "False"
+        run: |
+          python manage.py collectstatic --no-input
+          python manage.py check --deploy --fail-level WARNING
+          python manage.py makemigrations --check --dry-run
+
+      - name: Run migrations & backend pytest suite
+        working-directory: backend
+        env:
+          DEBUG: "True"
+        run: |
+          python manage.py migrate --no-input
+          python -m pytest -q
+
+  frontend-ci:
+    name: Frontend (Audit, Typecheck, Vitest & Build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run production dependency security audit
+        run: npm audit --audit-level=high --omit=dev
+
+      - name: Run TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Run Vitest unit & component tests
+        run: npm test
+
+      - name: Build production Vite SPA bundle
+        env:
+          VITE_API_URL: https://api.yourdomain.com
+          VITE_PAYMENT_PROVIDER: RAZORPAY
+        run: npm run build

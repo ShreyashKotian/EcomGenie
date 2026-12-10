@@ -305,6 +305,7 @@ STORAGES = {
 }
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+FORMS_URLFIELD_ASSUME_HTTPS = True
 
 # Production HTTPS, Proxy & Cookie Hardening (Blueprint §8.2)
 SECURE_CONTENT_TYPE_NOSNIFF = True
