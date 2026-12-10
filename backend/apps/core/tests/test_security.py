@@ -139,6 +139,18 @@ class TestCspReportSecurity:
         assert statuses[:30] == [status.HTTP_204_NO_CONTENT] * 30
         assert statuses[30:] == [status.HTTP_429_TOO_MANY_REQUESTS] * 5
 
+    def test_cors_preflight_allows_idempotency_key_header_for_checkout(self):
+        client = APIClient()
+        resp = client.options(
+            "/api/checkout/",
+            HTTP_ORIGIN=settings.FRONTEND_ORIGIN,
+            HTTP_ACCESS_CONTROL_REQUEST_METHOD="POST",
+            HTTP_ACCESS_CONTROL_REQUEST_HEADERS="authorization,content-type,idempotency-key",
+        )
+        assert resp.status_code == status.HTTP_200_OK
+        allowed_headers = resp.headers.get("Access-Control-Allow-Headers", "").lower()
+        assert "idempotency-key" in allowed_headers
+
 
 TEST_STORAGES = {
     "default": {
