@@ -61,14 +61,35 @@ class TestCspReportSecurity:
             ),
         ],
     )
-    def test_csp_reports_accepts_browser_media_types(self, content_type, payload):
+    def test_csp_reports_accepts_browser_media_types(self, content_type, payload, caplog):
         client = APIClient()
+        with caplog.at_level("WARNING"):
+            resp = client.post(
+                "/api/csp-reports/",
+                data=json.dumps(payload),
+                content_type=content_type,
+            )
+        assert resp.status_code == status.HTTP_204_NO_CONTENT
+        assert any("CSP violation report received" in r.message for r in caplog.records)
+
+    def test_csp_reports_bounded_read_blocks_multimegabyte_and_bad_content_length(self):
+        client = APIClient()
+        # > 2.5 MB (exceeds Django DATA_UPLOAD_MAX_MEMORY_SIZE) must cleanly return 413 without RequestDataTooBig
+        three_mb_payload = b"{" + (b"X" * (3 * 1024 * 1024))
         resp = client.post(
             "/api/csp-reports/",
-            data=json.dumps(payload),
-            content_type=content_type,
+            data=three_mb_payload,
+            content_type="application/reports+json",
         )
-        assert resp.status_code == status.HTTP_204_NO_CONTENT
+        assert resp.status_code == status.HTTP_413_REQUEST_ENTITY_TOO_LARGE
+
+        bad_cl_resp = client.post(
+            "/api/csp-reports/",
+            data=b"{}",
+            content_type="application/csp-report",
+            CONTENT_LENGTH="not-an-int",
+        )
+        assert bad_cl_resp.status_code == status.HTTP_413_REQUEST_ENTITY_TOO_LARGE
 
     def test_csp_reports_rejects_oversized_raw_body_before_json_parsing(self):
         client = APIClient()

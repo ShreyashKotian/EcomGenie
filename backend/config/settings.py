@@ -202,13 +202,14 @@ _raw_axes_proxy_count = os.environ.get("AXES_IPWARE_PROXY_COUNT", "").strip()
 _drf_num_proxies = int(_raw_num_proxies) if _raw_num_proxies else None
 _axes_proxy_count = int(_raw_axes_proxy_count) if _raw_axes_proxy_count else None
 
-if (
-    _drf_num_proxies is not None
-    and _axes_proxy_count is not None
-    and _drf_num_proxies == _axes_proxy_count
+if (_drf_num_proxies is not None or _axes_proxy_count is not None) and (
+    _drf_num_proxies is None
+    or _axes_proxy_count is None
+    or _axes_proxy_count < 1
+    or _drf_num_proxies != _axes_proxy_count + 1
 ):
     raise ImproperlyConfigured(
-        "Off-by-one hazard: REST_FRAMEWORK['NUM_PROXIES'] must equal AXES_IPWARE_PROXY_COUNT + 1, never equal."
+        "XFF mode requires AXES_IPWARE_PROXY_COUNT = k (>= 1) paired with NUM_PROXIES = k + 1."
     )
 
 SIMPLE_JWT = {

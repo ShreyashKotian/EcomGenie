@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import io
 import logging
 from typing import Any
 
@@ -77,18 +78,40 @@ class CspReportView(APIView):
     throttle_scope = "csp_report"
     parser_classes = [ReportsJSONParser, CspReportJSONParser, JSONParser]
 
+    def _too_large_response(self) -> Response:
+        return Response(
+            {
+                "error": {
+                    "code": "validation_error",
+                    "message": "CSP report payload exceeds 16 KB maximum size.",
+                    "fields": {},
+                }
+            },
+            status=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+        )
+
     def post(self, request: Request, *args: Any, **kwargs: Any) -> Response:
-        if len(request.body) > MAX_CSP_REPORT_BYTES:
-            return Response(
-                {
-                    "error": {
-                        "code": "validation_error",
-                        "message": "CSP report payload exceeds 16 KB maximum size.",
-                        "fields": {},
-                    }
-                },
-                status=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-            )
+        django_request = request._request
+        raw_cl = django_request.META.get("CONTENT_LENGTH")
+        if raw_cl not in (None, ""):
+            try:
+                content_length = int(raw_cl)
+            except (TypeError, ValueError):
+                return self._too_large_response()
+            if content_length < 0 or content_length > MAX_CSP_REPORT_BYTES:
+                return self._too_large_response()
+
+        if hasattr(django_request, "_body") and django_request._body is not None:
+            raw_body = django_request._body
+        else:
+            raw_body = django_request.read(MAX_CSP_REPORT_BYTES + 1)
+
+        if len(raw_body) > MAX_CSP_REPORT_BYTES:
+            return self._too_large_response()
+
+        django_request._body = raw_body
+        django_request._stream = io.BytesIO(raw_body)
+        django_request._read_started = False
 
         summary = _extract_csp_summary(request.data)
         if summary:
