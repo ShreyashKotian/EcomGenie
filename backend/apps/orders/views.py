@@ -6,23 +6,33 @@ from typing import Any
 
 from django.db import transaction
 from django.db.models import Prefetch, QuerySet
+from django.http import Http404
 from rest_framework import status
 from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework.viewsets import ReadOnlyModelViewSet
 
 from apps.catalog.models import ProductVariant
+from apps.core.throttling import EdgeScopedRateThrottle
 
-from .models import Cart, CartItem
+from .models import Cart, CartItem, Order, OrderItem
 from .permissions import IsOwner
 from .serializers import (
     CartItemAddSerializer,
     CartItemUpdateSerializer,
     CartMergeSerializer,
     CartSerializer,
+    CheckoutRequestSerializer,
+    CouponValidateSerializer,
+    OrderDetailSerializer,
+    OrderSummarySerializer,
 )
+from .services import execute_checkout, preview_coupon_for_user
+
+MAX_IDEMPOTENCY_KEY_LEN = 64
 
 
 def _hydrate_cart(cart_id: uuid.UUID) -> Cart:
@@ -265,3 +275,106 @@ class CartMergeView(_BaseCartAPIView):
                     cart.save(update_fields=["updated_at"])
 
         return self._cart_response(cart.id, status.HTTP_200_OK)
+
+
+class CouponValidateView(APIView):
+    """
+    POST /api/coupons/validate/ — read-only coupon preview against the authenticated
+    user's live server cart subtotal (zero DB locks or redemptions).
+    """
+
+    permission_classes = [IsAuthenticated]
+    throttle_classes: list[type] = []
+
+    def post(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        serializer = CouponValidateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        preview = preview_coupon_for_user(
+            user=request.user,
+            code=serializer.validated_data["code"],
+        )
+        response = Response(preview, status=status.HTTP_200_OK)
+        response["Cache-Control"] = "no-store"
+        return response
+
+
+class CheckoutView(APIView):
+    """
+    POST /api/checkout/ — throttled (10/min), lock-isolated atomic checkout.
+    """
+
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [EdgeScopedRateThrottle]
+    throttle_scope = "checkout"
+
+    def post(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        raw_idem = request.headers.get("Idempotency-Key")
+        idempotency_key = (raw_idem or "").strip() or None
+        if idempotency_key is not None and len(idempotency_key) > MAX_IDEMPOTENCY_KEY_LEN:
+            raise ValidationError(
+                {
+                    "idempotency_key": [
+                        f"Idempotency-Key header must not exceed {MAX_IDEMPOTENCY_KEY_LEN} characters."
+                    ]
+                }
+            )
+
+        serializer = CheckoutRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        order, payment_session = execute_checkout(
+            user=request.user,
+            shipping_address=serializer.validated_data["shipping_address"],
+            coupon_code=serializer.validated_data.get("coupon_code") or "",
+            raw_items=serializer.validated_data.get("items"),
+            idempotency_key=idempotency_key,
+        )
+        response = Response(
+            {
+                "order": OrderDetailSerializer(order).data,
+                "payment_session": payment_session,
+            },
+            status=status.HTTP_201_CREATED,
+        )
+        response["Cache-Control"] = "no-store"
+        return response
+
+
+class OrderViewSet(ReadOnlyModelViewSet):
+    """
+    GET /api/orders/ & GET /api/orders/<uuid:pk>/ — read-only user-scoped order history.
+    """
+
+    permission_classes = [IsAuthenticated, IsOwner]
+    throttle_classes: list[type] = []
+
+    def get_queryset(self) -> QuerySet[Order]:
+        return (
+            Order.objects.filter(user=self.request.user)
+            .select_related("payment", "coupon")
+            .prefetch_related(
+                Prefetch(
+                    "items",
+                    queryset=OrderItem.objects.order_by("sku_snapshot", "id"),
+                )
+            )
+            .order_by("-created_at", "id")
+        )
+
+    def get_object(self) -> Order:
+        try:
+            return super().get_object()
+        except Http404 as exc:
+            raise NotFound("Order not found.") from exc
+
+    def get_serializer_class(self):
+        if self.action == "list":
+            return OrderSummarySerializer
+        return OrderDetailSerializer
+
+    def finalize_response(
+        self, request: Request, response: Response, *args: Any, **kwargs: Any
+    ) -> Response:
+        response = super().finalize_response(request, response, *args, **kwargs)
+        response["Cache-Control"] = "no-store"
+        return response

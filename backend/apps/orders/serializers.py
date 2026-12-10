@@ -2,9 +2,10 @@ from __future__ import annotations
 
 from decimal import Decimal
 
+from django.core.exceptions import ObjectDoesNotExist
 from rest_framework import serializers
 
-from .models import Cart, CartItem
+from .models import Cart, CartItem, Order, OrderItem
 
 TWO_PLACES = Decimal("0.01")
 
@@ -113,3 +114,142 @@ class CartMergeSerializer(serializers.Serializer):
     """Input payload for POST /api/cart/merge/."""
 
     items = CartItemAddSerializer(many=True, allow_empty=True, max_length=100)
+
+
+class CouponValidateSerializer(serializers.Serializer):
+    """Input payload for POST /api/coupons/validate/ (subtotal_amount ignored)."""
+
+    code = serializers.CharField(
+        max_length=40, required=True, allow_blank=False, trim_whitespace=True
+    )
+    subtotal_amount = serializers.DecimalField(
+        max_digits=10, decimal_places=2, required=False, allow_null=True
+    )
+
+
+class ShippingAddressSerializer(serializers.Serializer):
+    """Validated shipping address snapshot for POST /api/checkout/."""
+
+    full_name = serializers.CharField(
+        max_length=120, required=True, allow_blank=False, trim_whitespace=True
+    )
+    line1 = serializers.CharField(
+        max_length=255, required=True, allow_blank=False, trim_whitespace=True
+    )
+    line2 = serializers.CharField(
+        max_length=255,
+        required=False,
+        allow_blank=True,
+        default="",
+        trim_whitespace=True,
+    )
+    city = serializers.CharField(
+        max_length=120, required=True, allow_blank=False, trim_whitespace=True
+    )
+    state = serializers.CharField(
+        max_length=120, required=True, allow_blank=False, trim_whitespace=True
+    )
+    postal_code = serializers.CharField(
+        max_length=32, required=True, allow_blank=False, trim_whitespace=True
+    )
+    country = serializers.CharField(
+        max_length=64, required=True, allow_blank=False, trim_whitespace=True
+    )
+    phone = serializers.CharField(
+        max_length=32, required=True, allow_blank=False, trim_whitespace=True
+    )
+
+
+class CheckoutItemSerializer(serializers.Serializer):
+    """Line-item input for optional explicit items list on POST /api/checkout/."""
+
+    variant_id = serializers.UUIDField(required=True)
+    quantity = serializers.IntegerField(min_value=1, required=True)
+
+
+class CheckoutRequestSerializer(serializers.Serializer):
+    """Input payload for POST /api/checkout/ (ignores client prices/totals/currency)."""
+
+    shipping_address = ShippingAddressSerializer(required=True)
+    coupon_code = serializers.CharField(
+        max_length=40,
+        required=False,
+        allow_blank=True,
+        allow_null=True,
+        default="",
+        trim_whitespace=True,
+    )
+    items = CheckoutItemSerializer(
+        many=True, required=False, allow_empty=False, max_length=100
+    )
+
+
+class OrderItemSerializer(serializers.ModelSerializer):
+    """Line-item snapshot DTO inside OrderDetailDTO (CONTRACTS.md §5.4)."""
+
+    variant_id = serializers.UUIDField(read_only=True)
+
+    class Meta:
+        model = OrderItem
+        fields = (
+            "id",
+            "variant_id",
+            "sku_snapshot",
+            "title_snapshot",
+            "unit_price_snapshot",
+            "quantity",
+        )
+        read_only_fields = fields
+
+
+class OrderSummarySerializer(serializers.ModelSerializer):
+    """OrderSummaryDTO for GET /api/orders/ (CONTRACTS.md §5.4)."""
+
+    class Meta:
+        model = Order
+        fields = (
+            "id",
+            "order_number",
+            "status",
+            "total_amount",
+            "currency",
+            "created_at",
+            "expires_at",
+        )
+        read_only_fields = fields
+
+
+class OrderDetailSerializer(serializers.ModelSerializer):
+    """OrderDetailDTO for GET /api/orders/<uuid:pk>/ & checkout (CONTRACTS.md §5.4)."""
+
+    coupon_code = serializers.SerializerMethodField()
+    items = OrderItemSerializer(many=True, read_only=True)
+    payment_status = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Order
+        fields = (
+            "id",
+            "order_number",
+            "status",
+            "subtotal_amount",
+            "discount_amount",
+            "total_amount",
+            "currency",
+            "coupon_code",
+            "shipping_address",
+            "expires_at",
+            "created_at",
+            "items",
+            "payment_status",
+        )
+        read_only_fields = fields
+
+    def get_coupon_code(self, obj: Order) -> str | None:
+        return obj.coupon.code if obj.coupon else None
+
+    def get_payment_status(self, obj: Order) -> str | None:
+        try:
+            return obj.payment.status
+        except ObjectDoesNotExist:
+            return None
