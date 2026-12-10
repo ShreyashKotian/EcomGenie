@@ -342,4 +342,114 @@ describe("Storefront pages, CWV attributes, IME guard, and guest cart merge", ()
     ).toBeInTheDocument();
     expect(screen.getByText(/1,799\.10/)).toBeInTheDocument();
   });
+
+  it("renders deduplicated PDP gallery thumbnails, switches main photo on thumbnail/prev/next click and variant selection, and stores variant image in guest cart", async () => {
+    const user = userEvent.setup();
+
+    const GALLERY_PRODUCT: ProductDetailDTO = {
+      id: "prod-gallery-1",
+      title: "Studio Ceramic Mug",
+      slug: "studio-ceramic-mug",
+      description: "Hand-glazed stoneware mug.",
+      category: { id: "cat-2", name: "Home", slug: "home" },
+      base_price: "799.00",
+      primary_image_url: "https://cdn.example.com/mug-main.webp",
+      gallery_images: [
+        "https://cdn.example.com/mug-main.webp",
+        "https://cdn.example.com/mug-side.webp",
+        "https://cdn.example.com/mug-detail.webp",
+      ],
+      variants: [
+        {
+          id: "var-std-cream",
+          sku: "MUG-CRM-STD",
+          size: "Standard",
+          color: "Cream",
+          price: "799.00",
+          stock: 8,
+          image_url: "https://cdn.example.com/mug-main.webp",
+        },
+        {
+          id: "var-std-sage",
+          sku: "MUG-SAG-STD",
+          size: "Standard",
+          color: "Sage",
+          price: "849.00",
+          stock: 5,
+          image_url: "https://cdn.example.com/mug-sage.webp",
+        },
+      ],
+    };
+
+    api.defaults.adapter = async (config) => {
+      if (config.url === "/api/products/studio-ceramic-mug/") {
+        return makeOk(config, GALLERY_PRODUCT);
+      }
+      throw new AxiosError("Not found", "404", config);
+    };
+
+    renderStorefront("/product/studio-ceramic-mug");
+
+    expect(
+      await screen.findByRole("heading", { name: "Studio Ceramic Mug" })
+    ).toBeInTheDocument();
+
+    const mainImg = screen.getByAltText("Studio Ceramic Mug");
+    expect(mainImg).toHaveAttribute("src", "https://cdn.example.com/mug-main.webp");
+    expect(mainImg).toHaveAttribute("width", "800");
+    expect(mainImg).toHaveAttribute("height", "800");
+    expect(mainImg).toHaveAttribute("fetchpriority", "high");
+    expect(mainImg).not.toHaveAttribute("loading", "lazy");
+
+    // 4 deduplicated photos: mug-main, mug-side, mug-detail, mug-sage
+    expect(screen.getByText("1 / 4")).toBeInTheDocument();
+    const thumbList = screen.getByRole("list", {
+      name: /Product photo thumbnails/i,
+    });
+    expect(thumbList).toBeInTheDocument();
+
+    const thumb1 = screen.getByRole("button", {
+      name: "View product photo 1 of 4",
+    });
+    const thumb2 = screen.getByRole("button", {
+      name: "View product photo 2 of 4",
+    });
+    expect(thumb1).toHaveAttribute("aria-pressed", "true");
+    expect(thumb2).toHaveAttribute("aria-pressed", "false");
+
+    // Click thumbnail 2 -> main image updates
+    await user.click(thumb2);
+    expect(screen.getByAltText("Studio Ceramic Mug")).toHaveAttribute(
+      "src",
+      "https://cdn.example.com/mug-side.webp"
+    );
+    expect(thumb2).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("2 / 4")).toBeInTheDocument();
+
+    // Click Next -> photo 3
+    await user.click(
+      screen.getByRole("button", { name: /Next product photo/i })
+    );
+    expect(screen.getByAltText("Studio Ceramic Mug")).toHaveAttribute(
+      "src",
+      "https://cdn.example.com/mug-detail.webp"
+    );
+    expect(screen.getByText("3 / 4")).toBeInTheDocument();
+
+    // Select Sage variant -> automatically switches main photo to variant's image_url
+    await user.click(screen.getByRole("button", { name: "Sage" }));
+    expect(screen.getByAltText("Studio Ceramic Mug")).toHaveAttribute(
+      "src",
+      "https://cdn.example.com/mug-sage.webp"
+    );
+    expect(screen.getByText("4 / 4")).toBeInTheDocument();
+
+    // Add to guest cart -> stores selectedVariant.image_url
+    await user.click(screen.getByRole("button", { name: /Add to Cart/i }));
+    const guestItems = useGuestCartStore.getState().items;
+    expect(guestItems).toHaveLength(1);
+    expect(guestItems[0].primary_image_url).toBe(
+      "https://cdn.example.com/mug-sage.webp"
+    );
+  });
 });

@@ -18,6 +18,7 @@ export function ProductDetailPage() {
 
   const [selectedSize, setSelectedSize] = useState<string>("");
   const [selectedColor, setSelectedColor] = useState<string>("");
+  const [activeImage, setActiveImage] = useState<string>("");
   const [quantity, setQuantity] = useState<number>(1);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -25,20 +26,48 @@ export function ProductDetailPage() {
   const qtyInputId = useId();
   const product = productQuery.data;
 
+  const galleryUrls = useMemo(() => {
+    if (!product) return [];
+    const candidates = [
+      product.primary_image_url,
+      ...(product.gallery_images ?? []),
+      ...product.variants.map((v) => v.image_url ?? ""),
+    ];
+    const seen = new Set<string>();
+    const ordered: string[] = [];
+    for (const raw of candidates) {
+      const trimmed = raw.trim();
+      if (trimmed && !seen.has(trimmed)) {
+        seen.add(trimmed);
+        ordered.push(trimmed);
+      }
+    }
+    return ordered;
+  }, [product]);
+
   useEffect(() => {
-    if (!product || product.variants.length === 0) {
+    if (!product) {
       setSelectedSize("");
       setSelectedColor("");
+      setActiveImage("");
+      return;
+    }
+    const primaryUrl = product.primary_image_url?.trim() || galleryUrls[0] || "";
+    if (product.variants.length === 0) {
+      setSelectedSize("");
+      setSelectedColor("");
+      setActiveImage(primaryUrl);
       return;
     }
     const preferredVariant =
       product.variants.find((v) => v.stock > 0) ?? product.variants[0];
     setSelectedSize(preferredVariant.size);
     setSelectedColor(preferredVariant.color);
+    setActiveImage(preferredVariant.image_url?.trim() || primaryUrl);
     setQuantity(1);
     setStatusMessage(null);
     setErrorMessage(null);
-  }, [product]);
+  }, [product, galleryUrls]);
 
   const availableSizes = useMemo(() => {
     if (!product) return [];
@@ -75,12 +104,16 @@ export function ProductDetailPage() {
     const exactMatch = product.variants.find(
       (v) => v.size === nextSize && v.color === selectedColor
     );
-    if (!exactMatch) {
-      const fallback =
-        product.variants.find((v) => v.size === nextSize && v.stock > 0) ??
-        product.variants.find((v) => v.size === nextSize);
-      if (fallback) {
-        setSelectedColor(fallback.color);
+    const nextVariant =
+      exactMatch ??
+      product.variants.find((v) => v.size === nextSize && v.stock > 0) ??
+      product.variants.find((v) => v.size === nextSize);
+    if (nextVariant) {
+      if (!exactMatch) {
+        setSelectedColor(nextVariant.color);
+      }
+      if (nextVariant.image_url?.trim()) {
+        setActiveImage(nextVariant.image_url.trim());
       }
     }
     setQuantity(1);
@@ -91,6 +124,14 @@ export function ProductDetailPage() {
     setQuantity(1);
     setStatusMessage(null);
     setErrorMessage(null);
+    if (!product) return;
+    const nextVariant =
+      product.variants.find(
+        (v) => v.size === selectedSize && v.color === nextColor
+      ) ?? product.variants.find((v) => v.color === nextColor);
+    if (nextVariant?.image_url?.trim()) {
+      setActiveImage(nextVariant.image_url.trim());
+    }
   };
 
   const handleAddToCart = async () => {
@@ -122,7 +163,8 @@ export function ProductDetailPage() {
         quantity: clampedQty,
         product_title: product.title,
         product_slug: product.slug,
-        primary_image_url: product.primary_image_url,
+        primary_image_url:
+          selectedVariant.image_url?.trim() || product.primary_image_url,
         sku: selectedVariant.sku,
         size: selectedVariant.size,
         color: selectedVariant.color,
@@ -182,6 +224,16 @@ export function ProductDetailPage() {
   const displayPrice = selectedVariant?.price ?? product.base_price;
   const stockCount = selectedVariant?.stock ?? 0;
   const isOutOfStock = !selectedVariant || stockCount < 1;
+  const activeImageSrc =
+    activeImage || product.primary_image_url || galleryUrls[0] || "";
+  const activeIndex = Math.max(0, galleryUrls.indexOf(activeImageSrc));
+
+  const handleStepPhoto = (delta: number) => {
+    if (galleryUrls.length <= 1) return;
+    const nextIdx =
+      (activeIndex + delta + galleryUrls.length) % galleryUrls.length;
+    setActiveImage(galleryUrls[nextIdx]);
+  };
 
   return (
     <div className="container">
@@ -201,14 +253,68 @@ export function ProductDetailPage() {
       </nav>
 
       <div className="pdp-layout">
-        <div className="pdp-media">
-          <ResponsiveImage
-            src={product.primary_image_url}
-            alt={product.title}
-            width={720}
-            height={720}
-            priority={true}
-          />
+        <div className="pdp-gallery">
+          <div className="pdp-media">
+            <ResponsiveImage
+              src={activeImageSrc}
+              alt={product.title}
+              width={800}
+              height={800}
+              priority={true}
+            />
+          </div>
+
+          {galleryUrls.length > 1 ? (
+            <>
+              <div className="pdp-gallery-controls">
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  aria-label="Previous product photo"
+                  onClick={() => handleStepPhoto(-1)}
+                >
+                  &larr; Prev
+                </button>
+                <span className="pdp-gallery-counter" aria-live="polite">
+                  {activeIndex + 1} / {galleryUrls.length}
+                </span>
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  aria-label="Next product photo"
+                  onClick={() => handleStepPhoto(1)}
+                >
+                  Next &rarr;
+                </button>
+              </div>
+
+              <ul
+                className="pdp-gallery-thumbs"
+                role="list"
+                aria-label="Product photo thumbnails"
+              >
+                {galleryUrls.map((url, index) => (
+                  <li key={url} className="pdp-gallery-thumb-item">
+                    <button
+                      type="button"
+                      className="pdp-gallery-thumb-btn"
+                      aria-label={`View product photo ${index + 1} of ${galleryUrls.length}`}
+                      aria-pressed={activeImageSrc === url}
+                      onClick={() => setActiveImage(url)}
+                    >
+                      <ResponsiveImage
+                        src={url}
+                        alt={`${product.title} view ${index + 1}`}
+                        width={120}
+                        height={120}
+                        priority={false}
+                      />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
         </div>
 
         <div className="pdp-details">

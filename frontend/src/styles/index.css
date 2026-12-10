@@ -448,15 +448,17 @@ dialog[popover].filter-popover {
 }
 
 .product-card-media {
-  background: var(--bg-muted);
+  background: #f8fafc;
   aspect-ratio: 1 / 1;
   overflow: hidden;
+  padding: 0.5rem;
 }
 
+.product-card-media picture,
 .product-card-media img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
 }
 
@@ -633,18 +635,82 @@ dialog[popover].filter-popover {
   align-items: start;
 }
 
+.pdp-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
 .pdp-media {
-  background: var(--bg-surface);
+  background: #f8fafc;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   overflow: hidden;
   aspect-ratio: 1 / 1;
+  padding: 0.75rem;
 }
 
+.pdp-media picture,
 .pdp-media img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  display: block;
+}
+
+.pdp-gallery-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.pdp-gallery-counter {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.pdp-gallery-thumbs {
+  list-style: none;
+  margin: 0;
+  padding: 2px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+.pdp-gallery-thumb-item {
+  flex: 0 0 auto;
+}
+
+.pdp-gallery-thumb-btn {
+  width: 72px;
+  height: 72px;
+  padding: 0.25rem;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--border-subtle);
+  background: #f8fafc;
+  cursor: pointer;
+  overflow: hidden;
+  display: block;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pdp-gallery-thumb-btn:hover {
+  border-color: var(--border-strong);
+}
+
+.pdp-gallery-thumb-btn[aria-pressed="true"] {
+  border-color: var(--brand-accent);
+  box-shadow: 0 0 0 1px var(--brand-accent);
+}
+
+.pdp-gallery-thumb-btn picture,
+.pdp-gallery-thumb-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
   display: block;
 }
 

@@ -109,6 +109,7 @@ export interface ProductVariantDTO {
   color: string;
   price: string;
   stock: number;
+  image_url?: string;
 }
 
 export interface ProductDetailDTO {
@@ -119,6 +120,7 @@ export interface ProductDetailDTO {
   category: ProductDetailCategoryDTO;
   base_price: string;
   primary_image_url: string;
+  gallery_images?: string[];
   variants: ProductVariantDTO[];
 }
 
