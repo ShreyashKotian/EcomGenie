@@ -6,9 +6,9 @@
 ---
 
 ## Current Session State
-- **Current Phase:** Milestone 3 Complete — Ready for Milestone 4 (Checkout & Orders Storefront UI, Razorpay Modal, Native `<dialog>` & CWV Polish)
-- **Last Verified Git Checkpoint:** `748f3c2` (Milestone 3 verified: 83/83 backend `pytest` on Neon `dev` incl. multi-threaded concurrency race tests, 10/10 frontend Vitest tests, `manage.py check` 0 issues, `tsc -b && vite build` pass, `team-security` audit `PASS — 0 findings across 16 audited files`)
-- **Active Worktrees:** None (cleaned up `.worktrees/m3-db` and `.worktrees/m3-backend`)
+- **Current Phase:** Milestone 4 Complete — Ready for Milestone 5 (Production Hardening, Supply-Chain Audits & Release Readiness)
+- **Last Verified Git Checkpoint:** `1e49415` (Milestone 4 verified: 84/84 backend `pytest` on Neon `dev`, 16/16 frontend Vitest tests, `tsc -b && vite build` pass, live `browser` E2E order `ORD-20261210-BAABC064` verified `PAID` on Neon `dev`, `team-security` audit `PASS — 0 findings across 22 audited files`)
+- **Active Worktrees:** None (cleaned up `.worktrees/m4-frontend`)
 - **Retry Counter:** `0 / 3`
 - **Active Blockers:** None
 
@@ -63,8 +63,8 @@
 - **Dependencies:** Milestone 3 checkpoint.
 - **Teams:** `team-frontend` (code-split `/checkout` with Stripe `<PaymentElement />` / Razorpay modal, native `<dialog>` & `<dialog popover>` CSS/UX, `/orders` & `/orders/:id` live status polling, LCP `fetchpriority="high"` `<picture>`, `content-visibility: auto`, accessible autofill & IME-safe search) + Built-in `/browser` UI verification -> `team-security` audit.
 - **Acceptance Criteria:**
-  - [ ] Full guest-to-login cart merge -> coupon preview -> `/checkout` -> `/orders/:id` flow verified via Vitest + built-in `browser` subagent.
-  - [ ] Zero `localStorage` auth tokens, zero unsafe DOM sinks, `dialog::backdrop` scroll containment verified, and all async views show loading/empty/error states.
+  - [x] Full guest-to-login cart merge -> coupon preview -> `/checkout` -> `/orders/:id` flow verified via Vitest + built-in `browser` subagent.
+  - [x] Zero `localStorage` auth tokens, zero unsafe DOM sinks, `dialog::backdrop` scroll containment verified, and all async views show loading/empty/error states.
 
 ### Milestone 5 — Production Hardening, Supply-Chain Audits & Release Readiness
 - **Dependencies:** Milestone 4 checkpoint.
