@@ -48,6 +48,14 @@ def pending_orders_badge_callback(request) -> str:
     return str(cnt) if cnt > 0 else ""
 
 
+def new_inquiries_badge_callback(request) -> str:
+    """Return new customer inquiry count string for sidebar badge when > 0."""
+    from apps.core.models import ContactInquiry
+
+    cnt = ContactInquiry.objects.filter(status=ContactInquiry.Status.NEW).count()
+    return str(cnt) if cnt > 0 else ""
+
+
 def dashboard_callback(request, context: dict) -> dict:
     """Populate Unfold admin index KPIs, recent orders table, and low-stock table."""
     from apps.catalog.models import Product, ProductVariant
