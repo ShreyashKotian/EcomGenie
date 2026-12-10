@@ -1,7 +1,7 @@
-# EcomSite — AI-Ready Full-Stack E-commerce Starter Kit
+# EcomGenie — AI-Ready Full-Stack E-commerce Starter Kit
 
 > **Clone. Configure. Customize. Test. Launch.**  
-> A production-hardened, open-source **Django 5.2 LTS + React 19 + TypeScript + PostgreSQL + `django-unfold` (TOTP 2FA Admin)** e-commerce starter kit engineered to be customized end-to-end by **Claude Code**, **Google Antigravity**, **OpenAI Codex**, or manual developers.
+> A production-hardened, open-source **Django 5.2 LTS + React 19 + TypeScript + PostgreSQL + `django-unfold` (TOTP 2FA Admin)** e-commerce starter kit (`EcomGenie`) engineered to be customized end-to-end by **Claude Code**, **Google Antigravity**, **OpenAI Codex**, or manual developers.
 
 ![EcomSite AI-Ready E-commerce Starter Kit Banner](docs/images/project-banner.png)
 
@@ -28,7 +28,7 @@ Copy and paste the prompt below into **Claude Code**, **Google Antigravity**, or
 
 > Use this GitHub repository as the foundation for my customized e-commerce website.
 >
-> Repository: [GITHUB_REPOSITORY_URL]
+> Repository: https://github.com/ShreyashKotian/EcomGenie
 >
 > Clone the repository into an appropriate local workspace and read the README, AGENTS.md, applicable platform-specific instructions, and relevant project documentation.
 >
@@ -82,7 +82,7 @@ Copy and paste the prompt below into **Claude Code**, **Google Antigravity**, or
 ### Using Claude Code
 1. Clone this repository and run `claude` inside the project root:
    ```bash
-   git clone [GITHUB_REPOSITORY_URL] my-store
+   git clone https://github.com/ShreyashKotian/EcomGenie my-store
    cd my-store
    claude
    ```
@@ -261,15 +261,15 @@ See [`docs/INSTALLATION.md`](docs/INSTALLATION.md) for full details.
 
 **macOS / Linux:**
 ```bash
-git clone [GITHUB_REPOSITORY_URL] ecomsite
-cd ecomsite
+git clone https://github.com/ShreyashKotian/EcomGenie EcomGenie
+cd EcomGenie
 bash scripts/setup.sh
 ```
 
 **Windows PowerShell:**
 ```powershell
-git clone [GITHUB_REPOSITORY_URL] ecomsite
-cd ecomsite
+git clone https://github.com/ShreyashKotian/EcomGenie EcomGenie
+cd EcomGenie
 powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
 ```
 

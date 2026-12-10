@@ -17,15 +17,15 @@ Clone the repository and run the non-destructive setup script for your OS. Neith
 
 ### macOS / Linux
 ```bash
-git clone <YOUR_REPO_URL> ecomsite
-cd ecomsite
+git clone https://github.com/ShreyashKotian/EcomGenie EcomGenie
+cd EcomGenie
 bash scripts/setup.sh
 ```
 
 ### Windows (PowerShell)
 ```powershell
-git clone <YOUR_REPO_URL> ecomsite
-cd ecomsite
+git clone https://github.com/ShreyashKotian/EcomGenie EcomGenie
+cd EcomGenie
 powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
 ```
 
