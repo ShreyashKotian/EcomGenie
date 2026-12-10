@@ -13,6 +13,7 @@ from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
 from PIL import Image
+from unfold.contrib.filters.admin import RangeDateFilter, RangeNumericFilter
 
 from apps.catalog.admin import ProductAdmin, ProductVariantInline
 from apps.catalog.forms import ProductAdminForm
@@ -212,7 +213,13 @@ class TestProductAdminAndForm:
         assert registered_admin.form is ProductAdminForm
         assert ProductVariantInline in registered_admin.inlines
         assert registered_admin.search_fields == ("title", "slug", "variants__sku")
-        assert registered_admin.list_filter == ("is_active", "category", "created_at")
+        assert registered_admin.list_filter == (
+            "is_active",
+            "category",
+            ("base_price", RangeNumericFilter),
+            ("created_at", RangeDateFilter),
+        )
+        assert ProductVariantInline.tab is True
         assert registered_admin.prepopulated_fields == {"slug": ("title",)}
 
     @override_settings(CLOUDINARY_CLOUD_NAME="ecom-test-cloud")
