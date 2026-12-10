@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 640" width="1360" height="640" role="img" aria-label="EcomSite Full-Stack System Architecture">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1360" y2="640" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090d16" />
+      <stop offset="50%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#131c31" />
+    </linearGradient>
+    <linearGradient id="accentPurple" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6366f1" />
+      <stop offset="100%" stop-color="#a855f7" />
+    </linearGradient>
+    <linearGradient id="accentBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#6366f1" />
+    </linearGradient>
+    <linearGradient id="accentGreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#60a5fa" />
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#a78bfa" />
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#34d399" />
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#fbbf24" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1360" height="640" rx="20" fill="url(#bgGrad)" />
+  <rect x="1" y="1" width="1358" height="638" rx="19" fill="none" stroke="#334155" stroke-width="1.5" />
+
+  <text x="44" y="54" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="25" font-weight="800">System Architecture — React 19 SPA, Django 5.2 DRF, Unfold 2FA Admin &amp; Neon PostgreSQL</text>
+  <text x="44" y="80" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5">Actual source-verified architecture: memory-only JWTs, 3-phase lock-isolated checkout, raw-body webhooks, and 5-stage media pipeline.</text>
+  <rect x="44" y="112" width="360" height="484" rx="16" fill="#172033" stroke="#38bdf8" stroke-opacity="0.6" stroke-width="1.6" />
+  <text x="64" y="144" fill="#38bdf8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="800">FRONTEND SPA (React 19 + Vite 6 / Vercel)</text>
+  <rect x="62" y="164" width="324" height="68" rx="10" fill="#1e293b" stroke="#334155" />
+  <text x="76" y="190" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Enforced CSP + Trusted Types (vercel.json)</text>
+  <text x="76" y="212" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">HSTS, X-Frame-Options: DENY, DOMPurify, Razorpay script policy</text>
+  <rect x="62" y="246" width="324" height="68" rx="10" fill="#1e293b" stroke="#334155" />
+  <text x="76" y="272" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Zustand State Partitioning</text>
+  <text x="76" y="294" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">authStore (10m JWT in JS memory ONLY) + guestCartStore (localStorage)</text>
+  <rect x="62" y="328" width="324" height="68" rx="10" fill="#1e293b" stroke="#334155" />
+  <text x="76" y="354" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Axios Single-Flight Refresh Mutex (lib/api.ts)</text>
+  <text x="76" y="376" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">Serializes concurrent 401s via HttpOnly cookie + X-CSRFToken</text>
+  <rect x="62" y="410" width="324" height="68" rx="10" fill="#1e293b" stroke="#334155" />
+  <text x="76" y="436" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Storefront Routes &amp; TanStack Query</text>
+  <text x="76" y="458" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">/, /shop, /product/:slug, /cart, /checkout (lazy), /orders</text>
+  <rect x="62" y="492" width="324" height="68" rx="10" fill="#1e293b" stroke="#334155" />
+  <text x="76" y="518" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Dynamic Business Pages (useSiteConfig)</text>
+  <text x="76" y="540" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2">/about, /contact (honeypot form), /policies/:slug, dynamic theme</text>
+  <rect x="464" y="112" width="450" height="484" rx="16" fill="#172033" stroke="#8b5cf6" stroke-opacity="0.7" stroke-width="1.6" />
+  <text x="484" y="144" fill="#a78bfa" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="800">BACKEND API &amp; 2FA ADMIN (Django 5.2 + DRF)</text>
+  <rect x="482" y="164" width="414" height="68" rx="10" fill="#1e293b" stroke="#475569" />
+  <text x="496" y="190" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Security Perimeter &amp; Hybrid Auth (apps.accounts / core)</text>
+  <text x="496" y="212" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8">Argon2, Rotating Blacklisted HttpOnly Cookie, csrf_protect + Origin pin, Axes + EdgeScopedRateThrottle</text>
+  <rect x="482" y="246" width="414" height="68" rx="10" fill="#1e293b" stroke="#475569" />
+  <text x="496" y="272" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Catalog &amp; 5-Stage Upload Validator (apps.catalog)</text>
+  <text x="496" y="294" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8">Categories, Multi-Image Products/Variants, python-magic MIME + Pillow re-encode</text>
+  <rect x="482" y="328" width="414" height="68" rx="10" fill="#1e293b" stroke="#475569" />
+  <text x="496" y="354" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">3-Phase Atomic Checkout Engine (apps.orders)</text>
+  <text x="496" y="376" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8">Phase A: sorted select_for_update(of=(&#x27;self&#x27;,)) → Phase B: Gateway HTTP outside locks → Phase C: Commit/Rollback</text>
+  <rect x="482" y="410" width="414" height="68" rx="10" fill="#1e293b" stroke="#475569" />
+  <text x="496" y="436" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Raw-Body HMAC Webhooks (apps.payments)</text>
+  <text x="496" y="458" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8">X-Razorpay-Signature verify, minor-unit check, WebhookEvent dedup, late-payment auto-refund</text>
+  <rect x="482" y="492" width="414" height="68" rx="10" fill="#1e293b" stroke="#475569" />
+  <text x="496" y="518" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">django-unfold + EnforceOTPAdminSite (/&lt;ADMIN_URL&gt;/)</text>
+  <text x="496" y="540" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.8">Mandatory TOTP 2FA, KPI Dashboard, 6-Tab StoreSettings, Orders, Catalog &amp; Inquiries</text>
+  <rect x="974" y="112" width="342" height="484" rx="16" fill="#172033" stroke="#10b981" stroke-opacity="0.65" stroke-width="1.6" />
+  <text x="994" y="144" fill="#34d399" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="800">DATA, GATEWAY &amp; CRON SERVICES</text>
+  <rect x="992" y="164" width="306" height="68" rx="10" fill="#1e293b" stroke="#10b981" stroke-opacity="0.5" />
+  <text x="1006" y="190" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Neon Serverless PostgreSQL 16</text>
+  <text x="1006" y="212" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Pooled DATABASE_URL (runtime) + DIRECT_DATABASE_URL (DDL)</text>
+  <rect x="992" y="246" width="306" height="68" rx="10" fill="#1e293b" stroke="#10b981" stroke-opacity="0.5" />
+  <text x="1006" y="272" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">UUID + Decimal(10,2) ACID Schema</text>
+  <text x="1006" y="294" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Partial UniqueConstraints (idempotency &amp; single-use coupons)</text>
+  <rect x="992" y="328" width="306" height="68" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-opacity="0.5" />
+  <text x="1006" y="354" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Razorpay Payment Gateway (INR)</text>
+  <text x="1006" y="376" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Orders API + Signed Webhooks (Stripe adapter slot reserved)</text>
+  <rect x="992" y="410" width="306" height="68" rx="10" fill="#1e293b" stroke="#a855f7" stroke-opacity="0.5" />
+  <text x="1006" y="436" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Cloudinary Media Storage</text>
+  <text x="1006" y="458" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Server-proxied clean re-encoded WebP/JPG/PNG product assets</text>
+  <rect x="992" y="492" width="306" height="68" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-opacity="0.5" />
+  <text x="1006" y="518" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">5-Min TTL Reaper Cron (render.yaml)</text>
+  <text x="1006" y="540" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">expire_stale_pending_orders releases unpaid 15m locks</text>
+  <line x1="406" y1="220" x2="460" y2="220" stroke="#60a5fa" stroke-width="2.2" marker-end="url(#arrowBlue)" />
+  <line x1="916" y1="220" x2="970" y2="220" stroke="#34d399" stroke-width="2.2" marker-end="url(#arrowGreen)" />
+  <line x1="406" y1="350" x2="460" y2="350" stroke="#60a5fa" stroke-width="2.2" marker-end="url(#arrowBlue)" />
+  <line x1="916" y1="350" x2="970" y2="350" stroke="#34d399" stroke-width="2.2" marker-end="url(#arrowGreen)" />
+  <line x1="406" y1="480" x2="460" y2="480" stroke="#60a5fa" stroke-width="2.2" marker-end="url(#arrowBlue)" />
+  <line x1="916" y1="480" x2="970" y2="480" stroke="#34d399" stroke-width="2.2" marker-end="url(#arrowGreen)" />
+</svg>

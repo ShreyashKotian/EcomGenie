@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 520" width="1320" height="520" role="img" aria-label="Admin Panel Technical Architecture">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1320" y2="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090d16" />
+      <stop offset="50%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#131c31" />
+    </linearGradient>
+    <linearGradient id="accentPurple" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6366f1" />
+      <stop offset="100%" stop-color="#a855f7" />
+    </linearGradient>
+    <linearGradient id="accentBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#6366f1" />
+    </linearGradient>
+    <linearGradient id="accentGreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#60a5fa" />
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#a78bfa" />
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#34d399" />
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#fbbf24" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1320" height="520" rx="20" fill="url(#bgGrad)" />
+  <rect x="1" y="1" width="1318" height="518" rx="19" fill="none" stroke="#334155" stroke-width="1.5" />
+
+  <text x="44" y="54" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="24" font-weight="800">Admin Panel Technical Architecture (django-unfold + EnforceOTPAdminSite)</text>
+  <text x="44" y="80" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5">How staff operations connect securely to Django ORM, Neon PostgreSQL, external services, and the customer SPA.</text>
+  <rect x="44" y="116" width="270" height="360" rx="16" fill="#172033" stroke="#6366f1" stroke-width="1.5" />
+  <text x="64" y="146" fill="#818cf8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="800">1. STAFF &amp; 2FA PERIMETER</text>
+  <rect x="62" y="166" width="234" height="58" rx="10" fill="#1e293b" stroke="#334155" />
+  <text x="76" y="190" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">Store Owner / Scoped Staff</text>
+  <text x="76" y="210" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Browser at /{ADMIN_URL}</text>
+  <rect x="62" y="240" width="234" height="58" rx="10" fill="#1e293b" stroke="#334155" />
+  <text x="76" y="264" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">django-axes + Argon2</text>
+  <text x="76" y="284" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">5-attempt brute-force lockout</text>
+  <rect x="62" y="314" width="234" height="58" rx="10" fill="#1e293b" stroke="#334155" />
+  <text x="76" y="338" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">EnforceOTPAdminSite</text>
+  <text x="76" y="358" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">is_staff + TOTP is_verified()</text>
+  <rect x="62" y="388" width="234" height="58" rx="10" fill="#1e293b" stroke="#334155" />
+  <text x="76" y="412" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">Group &amp; Model RBAC</text>
+  <text x="76" y="432" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Least-privilege staff roles</text>
+  <rect x="364" y="116" width="540" height="360" rx="16" fill="#172033" stroke="#a855f7" stroke-width="1.5" />
+  <text x="384" y="146" fill="#c084fc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="800">2. DJANGO-UNFOLD MODULES &amp; VALIDATORS</text>
+  <rect x="382" y="168" width="244" height="76" rx="10" fill="#1e293b" stroke="#475569" />
+  <text x="396" y="198" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">KPI Dashboard Callback</text>
+  <text x="396" y="220" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Revenue, Orders, Catalog, Low Stock &lt;=5</text>
+  <rect x="638" y="168" width="244" height="76" rx="10" fill="#1e293b" stroke="#475569" />
+  <text x="652" y="198" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">StoreSettingsAdmin (6 Tabs)</text>
+  <text x="652" y="220" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Branding, Hero, About, Contact, Policies</text>
+  <rect x="382" y="264" width="244" height="76" rx="10" fill="#1e293b" stroke="#475569" />
+  <text x="396" y="294" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">ProductAdmin + Variants Tab</text>
+  <text x="396" y="316" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">5-Stage Upload + Studio Thumbnails</text>
+  <rect x="638" y="264" width="244" height="76" rx="10" fill="#1e293b" stroke="#475569" />
+  <text x="652" y="294" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">CategoryAdmin &amp; CouponAdmin</text>
+  <text x="652" y="316" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Subcategory Tree &amp; Promo Schedules</text>
+  <rect x="382" y="360" width="244" height="76" rx="10" fill="#1e293b" stroke="#475569" />
+  <text x="396" y="390" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">OrderAdmin &amp; PaymentAdmin</text>
+  <text x="396" y="412" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Immutable Snapshots &amp; Webhook Audit</text>
+  <rect x="638" y="360" width="244" height="76" rx="10" fill="#1e293b" stroke="#475569" />
+  <text x="652" y="390" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">User / TOTP / Inquiry Admins</text>
+  <text x="652" y="412" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Staff RBAC, 2FA Devices &amp; Support Triage</text>
+  <rect x="954" y="116" width="322" height="360" rx="16" fill="#172033" stroke="#10b981" stroke-width="1.5" />
+  <text x="974" y="146" fill="#34d399" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="800">3. DATA &amp; LIVE STOREFRONT</text>
+  <rect x="972" y="166" width="286" height="58" rx="10" fill="#1e293b" stroke="#334155" />
+  <text x="986" y="190" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">Neon PostgreSQL (Django ORM)</text>
+  <text x="986" y="210" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">ACID tables, UUID PKs, Decimal(10,2)</text>
+  <rect x="972" y="240" width="286" height="58" rx="10" fill="#1e293b" stroke="#334155" />
+  <text x="986" y="264" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">Cloudinary Media CDN</text>
+  <text x="986" y="284" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Clean Pillow-reencoded product photos</text>
+  <rect x="972" y="314" width="286" height="58" rx="10" fill="#1e293b" stroke="#334155" />
+  <text x="986" y="338" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">DRF Public &amp; Auth APIs</text>
+  <text x="986" y="358" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">/api/site-config/, /api/products/, /api/orders/</text>
+  <rect x="972" y="388" width="286" height="58" rx="10" fill="#1e293b" stroke="#334155" />
+  <text x="986" y="412" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">React 19 Customer Storefront</text>
+  <text x="986" y="432" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11">Reflects admin changes immediately</text>
+  <line x1="316" y1="235" x2="360" y2="235" stroke="#a78bfa" stroke-width="2.2" marker-end="url(#arrowPurple)" />
+  <line x1="906" y1="235" x2="950" y2="235" stroke="#34d399" stroke-width="2.2" marker-end="url(#arrowGreen)" />
+  <line x1="316" y1="365" x2="360" y2="365" stroke="#a78bfa" stroke-width="2.2" marker-end="url(#arrowPurple)" />
+  <line x1="906" y1="365" x2="950" y2="365" stroke="#34d399" stroke-width="2.2" marker-end="url(#arrowGreen)" />
+</svg>

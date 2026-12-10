@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 620" width="1400" height="620" role="img" aria-label="How to Manage Your E-commerce Store Using the Admin Panel">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1400" y2="620" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090d16" />
+      <stop offset="50%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#131c31" />
+    </linearGradient>
+    <linearGradient id="accentPurple" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6366f1" />
+      <stop offset="100%" stop-color="#a855f7" />
+    </linearGradient>
+    <linearGradient id="accentBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#6366f1" />
+    </linearGradient>
+    <linearGradient id="accentGreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#60a5fa" />
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#a78bfa" />
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#34d399" />
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#fbbf24" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1400" height="620" rx="20" fill="url(#bgGrad)" />
+  <rect x="1" y="1" width="1398" height="618" rx="19" fill="none" stroke="#334155" stroke-width="1.5" />
+
+  <rect x="44" y="28" width="186" height="26" rx="13" fill="#10b981" fill-opacity="0.2" stroke="#34d399" />
+  <text x="137" y="45" text-anchor="middle" fill="#a7f3d0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700">DJANGO-UNFOLD + 2FA OPS</text>
+  <text x="44" y="86" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="27" font-weight="800">How to Manage Your E-commerce Store Using the Admin Panel</text>
+  <text x="44" y="112" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14">Complete 10-step operational cycle mapped strictly to implemented modules at /&#123;ADMIN_URL&#125;.</text>
+  <g transform="translate(44,144)">
+    <rect x="0" y="0" width="244" height="132" rx="14" fill="#1e293b" fill-opacity="0.88" stroke="#6366f1" stroke-opacity="0.55" stroke-width="1.5" />
+    <rect x="14" y="14" width="32" height="26" rx="8" fill="#6366f1" />
+    <text x="30" y="32" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="800">01</text>
+    <rect x="152" y="15" width="78" height="22" rx="11" fill="#6366f1" fill-opacity="0.18" stroke="#6366f1" stroke-opacity="0.45" />
+    <text x="191" y="30" text-anchor="middle" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700">TOTP 2FA</text>
+    <text x="56" y="32" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700">2FA Admin Login</text>
+    <text x="16" y="62" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2">Sign in at secret /{ADMIN_URL}</text>
+    <text x="16" y="81" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2">with email + TOTP 6-digit code.</text>
+  </g>
+  <line x1="291" y1="210" x2="305" y2="210" stroke="#60a5fa" stroke-width="2.2" marker-end="url(#arrowBlue)" />
+  <g transform="translate(311,144)">
+    <rect x="0" y="0" width="244" height="132" rx="14" fill="#1e293b" fill-opacity="0.88" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.5" />
+    <rect x="14" y="14" width="32" height="26" rx="8" fill="#38bdf8" />
+    <text x="30" y="32" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="800">02</text>
+    <rect x="152" y="15" width="78" height="22" rx="11" fill="#38bdf8" fill-opacity="0.18" stroke="#38bdf8" stroke-opacity="0.45" />
+    <text x="191" y="30" text-anchor="middle" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700">Live KPIs</text>
+    <text x="56" y="32" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700">KPI Dashboard</text>
+    <text x="16" y="62" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2">Monitor Paid INR Revenue, order</text>
+    <text x="16" y="81" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2">counts &amp; Low-Stock (&lt;=5) alerts.</text>
+  </g>
+  <line x1="558" y1="210" x2="572" y2="210" stroke="#60a5fa" stroke-width="2.2" marker-end="url(#arrowBlue)" />
+  <g transform="translate(578,144)">
+    <rect x="0" y="0" width="244" height="132" rx="14" fill="#1e293b" fill-opacity="0.88" stroke="#8b5cf6" stroke-opacity="0.55" stroke-width="1.5" />
+    <rect x="14" y="14" width="32" height="26" rx="8" fill="#8b5cf6" />
+    <text x="30" y="32" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="800">03</text>
+    <rect x="152" y="15" width="78" height="22" rx="11" fill="#8b5cf6" fill-opacity="0.18" stroke="#8b5cf6" stroke-opacity="0.45" />
+    <text x="191" y="30" text-anchor="middle" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700">No-Code</text>
+    <text x="56" y="32" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700">Store Settings</text>
+    <text x="16" y="62" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2">Edit 6-tab branding, hero, About,</text>
+    <text x="16" y="81" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2">Contact, socials &amp; policy drafts.</text>
+  </g>
+  <line x1="825" y1="210" x2="839" y2="210" stroke="#60a5fa" stroke-width="2.2" marker-end="url(#arrowBlue)" />
+  <g transform="translate(845,144)">
+    <rect x="0" y="0" width="244" height="132" rx="14" fill="#1e293b" fill-opacity="0.88" stroke="#a855f7" stroke-opacity="0.55" stroke-width="1.5" />
+    <rect x="14" y="14" width="32" height="26" rx="8" fill="#a855f7" />
+    <text x="30" y="32" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="800">04</text>
+    <rect x="152" y="15" width="78" height="22" rx="11" fill="#a855f7" fill-opacity="0.18" stroke="#a855f7" stroke-opacity="0.45" />
+    <text x="191" y="30" text-anchor="middle" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700">Catalog</text>
+    <text x="56" y="32" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700">Catalog &amp; Variants</text>
+    <text x="16" y="62" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2">Manage Categories, Products,</text>
+    <text x="16" y="81" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2">studio photos &amp; variant SKUs.</text>
+  </g>
+  <line x1="1092" y1="210" x2="1106" y2="210" stroke="#60a5fa" stroke-width="2.2" marker-end="url(#arrowBlue)" />
+  <g transform="translate(1112,144)">
+    <rect x="0" y="0" width="244" height="132" rx="14" fill="#1e293b" fill-opacity="0.88" stroke="#10b981" stroke-opacity="0.55" stroke-width="1.5" />
+    <rect x="14" y="14" width="32" height="26" rx="8" fill="#10b981" />
+    <text x="30" y="32" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="800">05</text>
+    <rect x="152" y="15" width="78" height="22" rx="11" fill="#10b981" fill-opacity="0.18" stroke="#10b981" stroke-opacity="0.45" />
+    <text x="191" y="30" text-anchor="middle" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700">Instant</text>
+    <text x="56" y="32" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700">Storefront Sync</text>
+    <text x="16" y="62" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2">Active catalog &amp; StoreSettings</text>
+    <text x="16" y="81" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2">appear live on React storefront.</text>
+  </g>
+  <path d="M 1234 278 L 1234 308 L 166 308 L 166 334" fill="none" stroke="#a78bfa" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#arrowPurple)" />
+  <g transform="translate(44,340)">
+    <rect x="0" y="0" width="244" height="132" rx="14" fill="#1e293b" fill-opacity="0.88" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.5" />
+    <rect x="14" y="14" width="32" height="26" rx="8" fill="#38bdf8" />
+    <text x="30" y="32" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="800">06</text>
+    <rect x="152" y="15" width="78" height="22" rx="11" fill="#38bdf8" fill-opacity="0.18" stroke="#38bdf8" stroke-opacity="0.45" />
+    <text x="191" y="30" text-anchor="middle" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700">ACID Lock</text>
+    <text x="56" y="32" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700">Customer Orders</text>
+    <text x="16" y="62" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2">Buyers checkout; stock locks</text>
+    <text x="16" y="81" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2">atomically &amp; webhooks settle.</text>
+  </g>
+  <line x1="291" y1="406" x2="305" y2="406" stroke="#34d399" stroke-width="2.2" marker-end="url(#arrowGreen)" />
+  <g transform="translate(311,340)">
+    <rect x="0" y="0" width="244" height="132" rx="14" fill="#1e293b" fill-opacity="0.88" stroke="#6366f1" stroke-opacity="0.55" stroke-width="1.5" />
+    <rect x="14" y="14" width="32" height="26" rx="8" fill="#6366f1" />
+    <text x="30" y="32" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="800">07</text>
+    <rect x="152" y="15" width="78" height="22" rx="11" fill="#6366f1" fill-opacity="0.18" stroke="#6366f1" stroke-opacity="0.45" />
+    <text x="191" y="30" text-anchor="middle" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700">Audit</text>
+    <text x="56" y="32" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700">Order Review</text>
+    <text x="16" y="62" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2">Verify PAID badge, immutable</text>
+    <text x="16" y="81" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2">items &amp; Payment/Webhook logs.</text>
+  </g>
+  <line x1="558" y1="406" x2="572" y2="406" stroke="#34d399" stroke-width="2.2" marker-end="url(#arrowGreen)" />
+  <g transform="translate(578,340)">
+    <rect x="0" y="0" width="244" height="132" rx="14" fill="#1e293b" fill-opacity="0.88" stroke="#10b981" stroke-opacity="0.55" stroke-width="1.5" />
+    <rect x="14" y="14" width="32" height="26" rx="8" fill="#10b981" />
+    <text x="30" y="32" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="800">08</text>
+    <rect x="152" y="15" width="78" height="22" rx="11" fill="#10b981" fill-opacity="0.18" stroke="#10b981" stroke-opacity="0.45" />
+    <text x="191" y="30" text-anchor="middle" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700">Fulfill</text>
+    <text x="56" y="32" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700">Stock &amp; Shipping</text>
+    <text x="16" y="62" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2">Dispatch order → mark SHIPPED;</text>
+    <text x="16" y="81" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2">restock low-stock variants.</text>
+  </g>
+  <line x1="825" y1="406" x2="839" y2="406" stroke="#34d399" stroke-width="2.2" marker-end="url(#arrowGreen)" />
+  <g transform="translate(845,340)">
+    <rect x="0" y="0" width="244" height="132" rx="14" fill="#1e293b" fill-opacity="0.88" stroke="#f59e0b" stroke-opacity="0.55" stroke-width="1.5" />
+    <rect x="14" y="14" width="32" height="26" rx="8" fill="#f59e0b" />
+    <text x="30" y="32" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="800">09</text>
+    <rect x="152" y="15" width="78" height="22" rx="11" fill="#f59e0b" fill-opacity="0.18" stroke="#f59e0b" stroke-opacity="0.45" />
+    <text x="191" y="30" text-anchor="middle" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700">Support</text>
+    <text x="56" y="32" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700">Customer Support</text>
+    <text x="16" y="62" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2">Triage /contact inquiries (NEW →</text>
+    <text x="16" y="81" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2">RESOLVED) &amp; manage Coupons.</text>
+  </g>
+  <line x1="1092" y1="406" x2="1106" y2="406" stroke="#34d399" stroke-width="2.2" marker-end="url(#arrowGreen)" />
+  <g transform="translate(1112,340)">
+    <rect x="0" y="0" width="244" height="132" rx="14" fill="#1e293b" fill-opacity="0.88" stroke="#34d399" stroke-opacity="0.55" stroke-width="1.5" />
+    <rect x="14" y="14" width="32" height="26" rx="8" fill="#34d399" />
+    <text x="30" y="32" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="800">10</text>
+    <rect x="152" y="15" width="78" height="22" rx="11" fill="#34d399" fill-opacity="0.18" stroke="#34d399" stroke-opacity="0.45" />
+    <text x="191" y="30" text-anchor="middle" fill="#e2e8f0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700">Cycle</text>
+    <text x="56" y="32" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700">KPI Review Loop</text>
+    <text x="16" y="62" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2">Track revenue &amp; redemptions to</text>
+    <text x="16" y="81" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2">guide restocks &amp; new promos.</text>
+  </g>
+  <path d="M 1234 476 L 1234 538 L 700 538" fill="none" stroke="#34d399" stroke-width="2.2" marker-end="url(#arrowGreen)" />
+  <rect x="380" y="518" width="640" height="44" rx="22" fill="#0f172a" stroke="#34d399" stroke-opacity="0.6" />
+  <text x="700" y="545" text-anchor="middle" fill="#a7f3d0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">CONTINUOUS MERCHANDISING LOOP: KPI Totals &amp; Low-Stock Alerts → Restock Variants &amp; Launch Coupons</text>
+  <text x="700" y="592" text-anchor="middle" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5">Transparency Note: Cloudinary file uploads require CLOUDINARY_* env keys; historical revenue charts &amp; PDF invoices require custom extension.</text>
+</svg>

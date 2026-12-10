@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 430" width="1320" height="430" role="img" aria-label="Business Personalization Workflow">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1320" y2="430" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090d16" />
+      <stop offset="50%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#131c31" />
+    </linearGradient>
+    <linearGradient id="accentPurple" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6366f1" />
+      <stop offset="100%" stop-color="#a855f7" />
+    </linearGradient>
+    <linearGradient id="accentBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#6366f1" />
+    </linearGradient>
+    <linearGradient id="accentGreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#60a5fa" />
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#a78bfa" />
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#34d399" />
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#fbbf24" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1320" height="430" rx="20" fill="url(#bgGrad)" />
+  <rect x="1" y="1" width="1318" height="428" rx="19" fill="none" stroke="#334155" stroke-width="1.5" />
+
+  <text x="44" y="54" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="24" font-weight="800">Single-Source Business Personalization Pipeline</text>
+  <text x="44" y="80" fill="#34d399" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="600">Update once in StoreSettings JSON or Unfold Admin → Automatically syncs across every storefront page</text>
+  <rect x="44" y="112" width="282" height="276" rx="16" fill="#1e293b" stroke="#38bdf8" stroke-width="1.6" stroke-opacity="0.7" />
+  <rect x="44" y="112" width="282" height="44" rx="16" fill="#38bdf8" fill-opacity="0.2" />
+  <text x="62" y="140" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="800">1. Merchant Answers</text>
+  <text x="60" y="188" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">• Brand Name, Tagline &amp; Colors</text>
+  <text x="60" y="220" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">• Origin Story, Mission &amp; Values</text>
+  <text x="60" y="252" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">• Support Email, Phone &amp; WhatsApp</text>
+  <text x="60" y="284" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">• Online-Only vs Store Address</text>
+  <text x="60" y="316" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">• Official https:// Social URLs</text>
+  <text x="60" y="348" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">• Return &amp; Shipping Rules</text>
+  <line x1="330" y1="250" x2="356" y2="250" stroke="#60a5fa" stroke-width="2.4" marker-end="url(#arrowBlue)" />
+  <rect x="360" y="112" width="282" height="276" rx="16" fill="#1e293b" stroke="#8b5cf6" stroke-width="1.6" stroke-opacity="0.7" />
+  <rect x="360" y="112" width="282" height="44" rx="16" fill="#8b5cf6" fill-opacity="0.2" />
+  <text x="378" y="140" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="800">2. Centralized StoreSettings</text>
+  <text x="376" y="188" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">• PostgreSQL StoreSettings Singleton</text>
+  <text x="376" y="220" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">• manage.py apply_store_settings CLI</text>
+  <text x="376" y="252" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">• 6-Tab Unfold Admin Live Editor</text>
+  <text x="376" y="284" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">• Strict #RRGGBB &amp; https:// Validation</text>
+  <text x="376" y="316" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">• Zero Invented Facts / Empty Hiding</text>
+  <text x="376" y="348" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">• GET /api/site-config/ Public DTO</text>
+  <line x1="646" y1="250" x2="672" y2="250" stroke="#60a5fa" stroke-width="2.4" marker-end="url(#arrowBlue)" />
+  <rect x="676" y="112" width="282" height="276" rx="16" fill="#1e293b" stroke="#6366f1" stroke-width="1.6" stroke-opacity="0.7" />
+  <rect x="676" y="112" width="282" height="44" rx="16" fill="#6366f1" fill-opacity="0.2" />
+  <text x="694" y="140" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="800">3. Generated Storefront Sections</text>
+  <text x="692" y="188" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">• Dynamic SVG Monogram &amp; CSS Theme</text>
+  <text x="692" y="220" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">• Personalized Homepage Hero &amp; SEO</text>
+  <text x="692" y="252" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">• Tailored /about (Story &amp; Values)</text>
+  <text x="692" y="284" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">• Working /contact + DB Inquiries</text>
+  <text x="692" y="316" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">• Responsive Footer &amp; Verified Socials</text>
+  <text x="692" y="348" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">• /policies/{privacy,terms,shipping,refund}</text>
+  <line x1="962" y1="250" x2="988" y2="250" stroke="#60a5fa" stroke-width="2.4" marker-end="url(#arrowBlue)" />
+  <rect x="992" y="112" width="282" height="276" rx="16" fill="#1e293b" stroke="#10b981" stroke-width="1.6" stroke-opacity="0.7" />
+  <rect x="992" y="112" width="282" height="44" rx="16" fill="#10b981" fill-opacity="0.2" />
+  <text x="1010" y="140" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="800">4. Personalized Store Ready</text>
+  <text x="1008" y="188" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">• Cohesive Brand Identity Everywhere</text>
+  <text x="1008" y="220" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">• Unprovided Social Icons Hidden</text>
+  <text x="1008" y="252" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">• Online-Only Address Safely Omitted</text>
+  <text x="1008" y="284" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">• Inquiries Triaged in 2FA Admin</text>
+  <text x="1008" y="316" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">• 38-Product Catalog Ready to Edit</text>
+  <text x="1008" y="348" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5">• Tested &amp; Ready for Cloud Launch</text>
+</svg>

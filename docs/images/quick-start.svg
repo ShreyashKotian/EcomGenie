@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" width="1280" height="400" role="img" aria-label="Three AI Onboarding Modes — Quick Start, Guided Customization, and Advanced">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1280" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090d16" />
+      <stop offset="50%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#131c31" />
+    </linearGradient>
+    <linearGradient id="accentPurple" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6366f1" />
+      <stop offset="100%" stop-color="#a855f7" />
+    </linearGradient>
+    <linearGradient id="accentBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#6366f1" />
+    </linearGradient>
+    <linearGradient id="accentGreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#60a5fa" />
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#a78bfa" />
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#34d399" />
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#fbbf24" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1280" height="400" rx="20" fill="url(#bgGrad)" />
+  <rect x="1" y="1" width="1278" height="398" rx="19" fill="none" stroke="#334155" stroke-width="1.5" />
+
+  <text x="44" y="56" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="24" font-weight="800">Three AI Setup Modes — Pick Your Speed</text>
+  <text x="44" y="82" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14">Every mode preserves existing working checkout, 2FA security, and automated tests.</text>
+  <rect x="44" y="110" width="376" height="256" rx="16" fill="#1e293b" stroke="#38bdf8" stroke-opacity="0.65" stroke-width="1.6" />
+  <rect x="62" y="128" width="136" height="24" rx="12" fill="#38bdf8" fill-opacity="0.2" stroke="#38bdf8" stroke-opacity="0.5" />
+  <text x="130" y="144" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="800">MODE 1</text>
+  <text x="62" y="180" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="800">Quick Start (~5 Min)</text>
+  <text x="62" y="214" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13">• Retain default React + Django + Unfold stack</text>
+  <text x="62" y="242" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13">• Run scripts/setup.ps1 or scripts/setup.sh</text>
+  <text x="62" y="270" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13">• Connect Neon/Local PostgreSQL &amp; migrate</text>
+  <text x="62" y="298" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13">• Seed 38-product multi-image INR catalog</text>
+  <text x="62" y="326" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13">• Launch Storefront (:5173) &amp; 2FA Admin (:8000)</text>
+  <rect x="452" y="110" width="376" height="256" rx="16" fill="#1e293b" stroke="#8b5cf6" stroke-opacity="0.65" stroke-width="1.6" />
+  <rect x="470" y="128" width="136" height="24" rx="12" fill="#8b5cf6" fill-opacity="0.2" stroke="#8b5cf6" stroke-opacity="0.5" />
+  <text x="538" y="144" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="800">MODE 2 (DEFAULT)</text>
+  <text x="470" y="180" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="800">Guided Customization</text>
+  <text x="470" y="214" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13">• Interactive 6-group business &amp; infra interview</text>
+  <text x="470" y="242" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13">• Validate DB, hosting plan &amp; monthly budget</text>
+  <text x="470" y="270" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13">• Personalize brand hex colors, logo &amp; hero copy</text>
+  <text x="470" y="298" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13">• Generate honest About Us, Contact Us &amp; Policies</text>
+  <text x="470" y="326" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13">• Configure official Social URLs &amp; verify 159 tests</text>
+  <rect x="860" y="110" width="376" height="256" rx="16" fill="#1e293b" stroke="#10b981" stroke-opacity="0.65" stroke-width="1.6" />
+  <rect x="878" y="128" width="136" height="24" rx="12" fill="#10b981" fill-opacity="0.2" stroke="#10b981" stroke-opacity="0.5" />
+  <text x="946" y="144" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="800">MODE 3</text>
+  <text x="878" y="180" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="800">Advanced Extension</text>
+  <text x="878" y="214" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13">• Everything in Guided Customization, plus:</text>
+  <text x="878" y="242" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13">• Contract-first API/schema extensions (CONTRACTS.md)</text>
+  <text x="878" y="270" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13">• Custom PaymentProvider adapters (Stripe / COD)</text>
+  <text x="878" y="298" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13">• Scoped staff RBAC groups &amp; custom KPI widgets</text>
+  <text x="878" y="326" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13">• Tailored Vercel / Render / KVM VPS deployment IaC</text>
+</svg>
