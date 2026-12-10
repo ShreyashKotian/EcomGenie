@@ -296,3 +296,24 @@ class TestProductAdminAndForm:
         assert dup_slug_form.is_valid() is False
         assert "slug" in dup_slug_form.errors
         assert mock_upload.call_count == 0
+
+    def test_stage_3_fallback_sniffer_works_without_libmagic(self):
+        png_bytes = _make_image_bytes("PNG", size=(24, 24))
+        webp_bytes = _make_image_bytes("WEBP", size=(24, 24))
+        svg_bytes = b'<svg xmlns="http://www.w3.org/2000/svg"></svg>'
+
+        with patch("apps.catalog.validators.magic", None):
+            assert validate_and_reencode_product_image(
+                SimpleUploadedFile("ok.png", png_bytes, content_type="image/png")
+            ).getvalue()
+            assert validate_and_reencode_product_image(
+                SimpleUploadedFile("ok.webp", webp_bytes, content_type="image/webp")
+            ).getvalue()
+            with pytest.raises(ValidationError, match="SVG|MIME"):
+                validate_and_reencode_product_image(
+                    SimpleUploadedFile("bad.png", svg_bytes, content_type="image/png")
+                )
+            with pytest.raises(ValidationError, match="Invalid file MIME"):
+                validate_and_reencode_product_image(
+                    SimpleUploadedFile("bad.jpg", b"<html>hello</html>", content_type="image/jpeg")
+                )

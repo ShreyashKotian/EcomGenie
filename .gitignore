@@ -39,9 +39,10 @@ pnpm-debug.log*
 customization/
 *.custom.json
 .neon
+.vercel
+frontend/.vercel
 *.zip
 razorpay.exe
 .DS_Store
 Thumbs.db
 *.swp
-.neon

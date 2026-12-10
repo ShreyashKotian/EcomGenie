@@ -1,0 +1,9 @@
+# Exclude local dev secrets, dependencies, and build caches from Vercel uploads
+.env
+.env.*
+!.env.example
+.vercel
+node_modules
+dist
+coverage
+*.log

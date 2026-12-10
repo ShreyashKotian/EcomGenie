@@ -9,7 +9,13 @@ from urllib.parse import urlparse
 import cloudinary
 import cloudinary.exceptions
 import cloudinary.uploader
-import magic
+
+try:
+    import magic
+except (ImportError, OSError):
+    # Render native Python images omit OS libmagic; binary header sniffing remains enforced.
+    magic = None  # type: ignore[assignment]
+
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from PIL import Image, UnidentifiedImageError
@@ -27,6 +33,20 @@ MIME_TO_PIL_FORMAT: dict[str, tuple[str, str]] = {
     "image/png": ("PNG", "png"),
     "image/webp": ("WEBP", "webp"),
 }
+
+
+def _sniff_image_mime(head: bytes) -> str:
+    """Fallback binary signature check when OS libmagic is absent."""
+    snippet = head[:512].lstrip().lower()
+    if b"<svg" in snippet or snippet.startswith(b"<?xml"):
+        return "image/svg+xml"
+    if head.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if head.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if len(head) >= 12 and head[:4] == b"RIFF" and head[8:12] == b"WEBP":
+        return "image/webp"
+    return ""
 
 # Module-level Pillow pixel ceiling against decompression bombs (Blueprint §4.4)
 Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS
@@ -83,7 +103,10 @@ def validate_and_reencode_product_image(uploaded_file: Any) -> io.BytesIO:
     if not head:
         raise ValidationError("Uploaded image file cannot be empty.")
 
-    detected_mime = (magic.from_buffer(head, mime=True) or "").strip().lower()
+    if magic is not None:
+        detected_mime = (magic.from_buffer(head, mime=True) or "").strip().lower()
+    else:
+        detected_mime = _sniff_image_mime(head)
     if detected_mime in BLOCKED_MIME_TYPES or b"<svg" in head[:512].lower():
         raise ValidationError("SVG uploads are strictly prohibited.")
     if detected_mime not in ALLOWED_MIME_TYPES:
